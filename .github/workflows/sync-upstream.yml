@@ -1,0 +1,64 @@
+# Pull the latest Semoe layout from Sinseiki/Semo-e_keyboard, regenerate the
+# layout data, test it, and open (or update) a pull request when it changed.
+#
+# Repository settings needed: Settings > Actions > General > Workflow
+# permissions > "Allow GitHub Actions to create and approve pull requests".
+# Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so the
+# data tests run here; set the SYNC_TOKEN secret (a fine-grained PAT with
+# contents + pull-requests write) if the regular CI should run on the PR too.
+name: sync-upstream
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 12:17 KST
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Upstream commit or branch (empty = latest)
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync and regenerate
+        id: sync
+        run: |
+          sh tools/sync-upstream.sh "${{ github.event.inputs.ref }}" | tee sync.log
+          echo "status=$(tail -n 1 sync.log)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(cut -d' ' -f2 third_party/semo-e/UPSTREAM | cut -c1-7)" >> "$GITHUB_OUTPUT"
+          {
+            echo 'log<<EOF'
+            sed '$d' sync.log
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+          rm sync.log
+
+      - name: Open pull request
+        if: steps.sync.outputs.status == 'changed'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: sync/semoe-upstream
+          delete-branch: true
+          commit-message: "chore(data): sync Semoe upstream ${{ steps.sync.outputs.commit }}"
+          title: "chore(data): sync Semoe upstream ${{ steps.sync.outputs.commit }}"
+          body: |
+            Automated sync with https://github.com/Sinseiki/Semo-e_keyboard.
+
+            ```
+            ${{ steps.sync.outputs.log }}
+            ```
+
+            Review the diff of `data/semoe.layout` before merging.
+          labels: upstream-sync

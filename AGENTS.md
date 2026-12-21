@@ -70,6 +70,9 @@ python3 -I tools/nalgaeset2semoe.py third_party/semo-e/semoe-chord.xml -o data/s
 ```
 
 The generated file is committed; CI/tests check that it is up to date.
+The pinned upstream commit lives in `third_party/semo-e/UPSTREAM`. To move to
+the latest upstream, run `tools/sync-upstream.sh` (the `sync-upstream` GitHub
+workflow does this daily and opens a pull request).
 
 ## Engineering rules
 
