@@ -4,7 +4,7 @@ Byte-for-byte copies of the Nalgaeset layout definitions of the Semoe keyboard
 (세벌식 모아치기 e) by Sinseiki.
 
 - Source: https://github.com/Sinseiki/Semo-e_keyboard
-- Commit: `2699191e973d034e2e3a35e96064fb5b87c6ceba`
+- Commit: see `UPSTREAM` (`<url> <commit>`; the converter writes it into the data header)
 - License: CC BY-SA 4.0 (see `LICENSES/CC-BY-SA-4.0.txt`). Credit: Sinseiki, ssgi.kr
 
 | File here | Upstream file |
@@ -16,5 +16,5 @@ Both files share the same key, combination, and abbreviation tables; they only
 differ in key-up handling, automata, and timer settings (see docs/DESIGN.md).
 The converter reads `semoe-chord.xml`.
 
-To update: copy the new upstream files over these, update the commit above,
-regenerate `data/semoe.layout`, and review the diff.
+To update, run `tools/sync-upstream.sh` (the `sync-upstream` GitHub workflow
+does this daily and opens a pull request when the data changes).

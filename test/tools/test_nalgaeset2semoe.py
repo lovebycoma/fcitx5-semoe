@@ -67,6 +67,10 @@ class Expressions(unittest.TestCase):
 
 
 class Conversion(unittest.TestCase):
+    def test_sequential_xml_has_identical_data(self):
+        seq = conv.convert(conv.load_xml(ROOT / "third_party/semo-e/semoe-sequential.xml"))
+        self.assertEqual(conv.render(seq, ""), conv.render(self.layout, ""))
+
     @classmethod
     def setUpClass(cls):
         cls.layout = conv.convert(conv.load_xml(ROOT / "third_party/semo-e/semoe-chord.xml"))
@@ -110,8 +114,8 @@ class Conversion(unittest.TestCase):
         self.assertNotEqual(combos.get(("U+1169", "U+1173")), "U+1163")
 
     def test_generated_file_is_up_to_date(self):
-        text = conv.render(self.layout, "https://github.com/Sinseiki/Semo-e_keyboard "
-                           "2699191e973d034e2e3a35e96064fb5b87c6ceba")
+        source = conv.read_upstream(ROOT / "third_party/semo-e/semoe-chord.xml")
+        text = conv.render(self.layout, source)
         self.assertEqual((ROOT / "data/semoe.layout").read_text(encoding="utf-8"), text,
                          "regenerate data/semoe.layout")
 

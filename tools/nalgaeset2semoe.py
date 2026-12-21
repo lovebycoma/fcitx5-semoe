@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import unicodedata
@@ -478,6 +479,13 @@ def render(layout: Layout, source: str) -> str:
     return "\n".join(out)
 
 
+def read_upstream(xml_path: str) -> str:
+    """Return the "<url> <commit>" line of the UPSTREAM file beside xml_path."""
+    upstream = os.path.join(os.path.dirname(os.path.abspath(xml_path)), "UPSTREAM")
+    with open(upstream, encoding="utf-8") as f:
+        return f.readline().strip()
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("xml", help="Nalgaeset layout XML")
@@ -486,11 +494,12 @@ def main(argv: list[str]) -> int:
     group.add_argument("--check", metavar="FILE", help="fail if FILE is not up to date")
     parser.add_argument(
         "--source",
-        default="https://github.com/Sinseiki/Semo-e_keyboard "
-        "2699191e973d034e2e3a35e96064fb5b87c6ceba",
-        help="source description written into the header",
+        help="source description written into the header "
+        "(default: contents of UPSTREAM next to the input file)",
     )
     args = parser.parse_args(argv)
+    if args.source is None:
+        args.source = read_upstream(args.xml)
 
     text = render(convert(load_xml(args.xml)), args.source)
     if args.check:
