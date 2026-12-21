@@ -24,7 +24,7 @@ ships Semoe 2014-2018 only as sequential keyboards. Retrofitting chords into
 libhangul would require changing its public input-context model.
 
 Instead this project has its own small engine (`src/core`) and a thin Fcitx 5
-addon (`src/fcitx`). It installs as a separate addon (`hangul-semoe`), so it
+addon (`src/fcitx`). It installs as a separate addon (`semoe`), so it
 coexists with fcitx5-hangul. libhangul may still be used later for Hanja
 conversion (see TODO.md).
 

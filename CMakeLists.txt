@@ -11,15 +11,10 @@ include(GNUInstallDirs)
 option(ENABLE_FCITX "Build the Fcitx 5 addon" ON)
 option(ENABLE_TEST "Build tests" ON)
 
-set(SEMOE_DATA_INSTALL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/fcitx5-hangul-semoe"
-    CACHE PATH "Where the layout data is installed")
-
 add_subdirectory(src/core)
 if (ENABLE_FCITX)
     add_subdirectory(src/fcitx)
 endif()
-
-install(FILES data/semoe.layout DESTINATION "${SEMOE_DATA_INSTALL_DIR}")
 
 if (ENABLE_TEST)
     enable_testing()

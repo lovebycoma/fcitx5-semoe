@@ -7,3 +7,7 @@ if (Python3_FOUND)
                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/test_nalgaeset2semoe.py"
                 "${PROJECT_SOURCE_DIR}")
 endif()
+
+if (ENABLE_FCITX)
+    add_subdirectory(fcitx)
+endif()

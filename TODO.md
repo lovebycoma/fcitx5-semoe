@@ -46,15 +46,19 @@ same commit that changes the state of a task.
 
 ## 3. Fcitx 5 addon (`src/fcitx`)
 
-- [ ] Engine skeleton (`InputMethodEngineV2`, per-IC state)
-- [ ] Key press/release handling and pass-through of unconsumed events
-- [ ] Chord timer via Fcitx event loop
-- [ ] Preedit/commit, reset and focus-out behaviour
-- [ ] Configuration: input style, timer, abbreviations, Old Hangul hotkey
-- [ ] Status area action for Old Hangul mode
-- [ ] Addon/IM metadata, icon, metainfo
-- [ ] Test with Fcitx testfrontend (`Fcitx5::Module::TestFrontend`)
-- [ ] Manual test on X11 and Wayland (GTK, Qt, terminal)
+- [x] Engine skeleton (`InputMethodEngineV2`, per-IC state)
+- [x] Key press/release handling and pass-through of unconsumed events
+- [x] Chord timer via Fcitx event loop
+- [x] Preedit/commit, reset and focus-out behaviour
+- [x] Configuration: input style, timer, abbreviations, Old Hangul hotkey
+- [x] Status area action for Old Hangul mode
+- [x] Addon/IM metadata
+- [ ] Own icon (currently borrows `fcitx-hangul`), AppStream metainfo
+- [x] Test with Fcitx testfrontend (`Fcitx5::Module::TestFrontend`)
+- [ ] Manual test on X11 and Wayland (GTK, Qt, terminal); in particular check
+      that every frontend delivers key release events (chord mode relies on
+      them; the timer is only a fallback)
+- [ ] Translations of the configuration UI (gettext domain is registered)
 
 ## 4. Packaging and distribution
 
@@ -78,4 +82,3 @@ same commit that changes the state of a task.
 - [ ] Candidate list from `UserCandiTable` (e.g. 가가 → 가가호호)
 - [ ] Physical keycode mapping option for Dvorak/Colemak system layouts
 - [ ] Other Semoe variants (direct-type 직결식, two-set hybrids)
-- [ ] Translations (po/) for the configuration UI
