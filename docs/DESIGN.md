@@ -118,6 +118,23 @@ Key event (press/release, keysym, keycode, timestamp, modifiers)
   characters; anything else is emitted as a conjoining jamo sequence with
   fillers (U+115F/U+1160) as needed.
 
+### Engine decisions
+
+- Chord mode: a syllable ends when every key of the chord is released, or
+  `chordTimeoutMs` after the **last** key press. Keys still held after a timer
+  flush belong to no chord; their release is swallowed.
+- If a unit cannot be added (slot taken, no combination rule) the current
+  syllable is committed and the unit starts a new one, in both modes.
+- Sequential mode: an initial after a medial or final starts a new syllable;
+  medial and final may come in either order.
+- A space pressed while a chord is open joins the chord and is committed after
+  the syllable ("- - Space -" → "강 "). In sequential mode space commits and is
+  passed through.
+- Symbol abbreviations (`[symbol-*]`) are disabled together with syllable
+  abbreviations by the `abbreviations` option.
+- A key action of kind `char` ends the syllable and goes through the symbol
+  state machine; a jamo key commits any pending symbol interim first.
+
 ## Fcitx layer (`src/fcitx`)
 
 Modelled on fcitx5-hangul's `engine.cpp`:

@@ -10,7 +10,7 @@ same commit that changes the state of a task.
 - [x] Licenses (LGPL-2.1-or-later for code, CC BY-SA 4.0 for data)
 - [x] Pin upstream Semoe XML in `third_party/semo-e/`
 - [x] `.clang-format`, `.gitignore`
-- [ ] CMake skeleton
+- [x] CMake skeleton
 
 ## 1. Layout data
 
@@ -27,18 +27,22 @@ same commit that changes the state of a task.
 
 ## 2. Core engine (`src/core`)
 
-- [ ] Layout data loader
-- [ ] Jamo utilities: classification, syllable rendering (precomposed or
+- [x] Layout data loader
+- [x] Jamo utilities: classification, syllable rendering (precomposed or
       conjoining sequence with fillers)
-- [ ] Composer: slots, order-independent combination, unit-step undo
-- [ ] Sequential mode automaton (initial / medial+final states)
-- [ ] Chord mode: pressed-key tracking, all-released flush, timer flush,
+- [x] Composer: slots, order-independent combination, unit-step undo
+- [x] Sequential mode automaton (initial / medial+final states)
+- [x] Chord mode: pressed-key tracking, all-released flush, timer flush,
       key-repeat suppression, deferred space ("- - Space -" → "강 ")
-- [ ] Abbreviation lookup in preedit and on commit
-- [ ] Caps Lock upper-row symbols
-- [ ] Old Hangul mode (number row jamo, abbreviations off)
-- [ ] Symbol extension (Shift+J, then Shift+K/L/; for stages 1-3)
-- [ ] Unit tests for each of the above, including spec examples
+- [x] Abbreviation lookup in preedit and on commit
+- [x] Caps Lock upper-row symbols
+- [x] Old Hangul mode (number row jamo, abbreviations off)
+- [x] Symbol extension (Shift+J, then Shift+K/L/; for stages 1-3)
+- [x] Unit tests for each of the above, including spec examples
+- [ ] Verify chord timer semantics against Nalgaeset on Windows (from last
+      press vs. from first press) and tune the default
+- [ ] Symbol-compose behaviour on Backspace and on unknown follow-up keys:
+      compare with Nalgaeset
 
 ## 3. Fcitx 5 addon (`src/fcitx`)
 
