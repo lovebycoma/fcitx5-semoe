@@ -14,16 +14,16 @@ same commit that changes the state of a task.
 
 ## 1. Layout data
 
-- [ ] Nalgaeset unit-name table derived from Unicode jamo names
-- [ ] Converter `tools/nalgaeset2semoe.py`
-  - [ ] Key table: evaluate expressions for every (T, CapsLock, ScrollLock)
-  - [ ] Unit combination rules (`UnitMixTable`), incl. virtual unit 500
-  - [ ] Abbreviations (`HanSubstTable`)
-  - [ ] Symbol extension state machine (`UserCompoTable`)
-  - [ ] Candidate table (`UserCandiTable`)
-- [ ] Cross-check combinations against openwnn-korean `COMB_SEBUL_SEMOE`
-- [ ] Cross-check modern combination rules against the spec appendix
-- [ ] Test that `data/semoe.layout` is up to date with the converter
+- [x] Nalgaeset unit-name table derived from Unicode jamo names
+- [x] Converter `tools/nalgaeset2semoe.py`
+  - [x] Key table: evaluate expressions for every (T, CapsLock, ScrollLock)
+  - [x] Unit combination rules (`UnitMixTable`), incl. virtual unit 500
+  - [x] Abbreviations (`HanSubstTable`)
+  - [x] Symbol extension state machine (`UserCompoTable`)
+  - [x] Candidate table (`UserCandiTable`)
+- [x] Cross-check combinations against openwnn-korean `COMB_SEBUL_SEMOE`
+- [x] Cross-check modern combination rules against the spec appendix
+- [x] Test that `data/semoe.layout` is up to date with the converter
 
 ## 2. Core engine (`src/core`)
 

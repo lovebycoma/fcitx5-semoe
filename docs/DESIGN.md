@@ -66,8 +66,18 @@ Nalgaeset names jamo by the Latin letters of their components:
 plus Old Hangul letters. An initial is written `X_`, a final `_X`, a medial by
 its vowel name (`A_`, `EO`, `YEO`, ...). The converter derives the name of every
 Unicode conjoining jamo from its Unicode character name and resolves names
-through that table. The result is cross-checked against the combination table
-of openwnn-korean (`COMB_SEBUL_SEMOE`) and the modern rules listed in the spec.
+through that table, with a few overrides for medials whose Nalgaeset name
+differs from the Unicode name (`EUI` ㅢ, `OI` ㅚ, `OE` ᆀ, `UEO` ㅝ, `F` ㆍ,
+`FF` ᆢ, `FI` ᆡ). Chitueum/ceongchieum consonants are written with a `w`
+before/after the letter (`wS` ᄼ, `Sw` ᄾ); `V` is yesieung and `X` is
+yeorinhieuh.
+
+Verification (2026-12-21, upstream commit `2699191`): all 439 converted
+`UnitMix` rules are identical to openwnn-korean's `COMB_SEBUL_SEMOE`, once
+virtual unit 500 is identified with openwnn's private `0x11169`, and the key
+table matches its `JAMO_SEBUL_SEMOE`. The modern rules of the spec appendix are
+asserted in `test/tools/test_nalgaeset2semoe.py`. Some rules exist in one order
+only (e.g. `ᅱ + V500`), so the engine tries both orders.
 
 ### Special units
 
