@@ -27,8 +27,9 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the architecture and
 
 - All code, comments, commit messages, issues, and documentation are written in
   **English**.
-- The single exception is [README.md](README.md), which is written in
-  **Korean** (the user-facing project page). There is no English README.
+- The exceptions are what users read: [README.md](README.md) and the GitHub
+  release notes are written in **Korean only** (no English or other
+  translations). Write each README paragraph on one line, without hard wraps.
 - Conversation with the maintainer happens in Korean.
 - Hangul inside code is allowed only as data (test fixtures, layout data,
   comments showing the jamo a code point represents).
@@ -40,6 +41,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the architecture and
   `refactor`, `perf`, `chore`, `style`.
 - Suggested scopes: `core`, `fcitx`, `data`, `tools`, `pkg`, `docs`, `test`.
 - One logical change per commit. Keep the tree buildable at every commit.
+- Never add `Co-Authored-By` or other attribution trailers.
 - Update [TODO.md](TODO.md) in the same commit that completes or adds a task.
 
 ## Repository layout
@@ -96,9 +98,52 @@ workflow does this daily and opens a pull request).
   the Semoe keyboard by Sinseiki. Keep attribution (and the ssgi.kr credit
   the author asks for) in README files and package metadata.
 
-## Distribution
+## Distribution and releases
 
-Targets: Arch Linux, Debian, Ubuntu, Fedora, FreeBSD. **Arch comes first**;
-the others are tracked in TODO.md and must not block Arch work. Keep the build
-free of distro-specific assumptions (use GNUInstallDirs, find Fcitx via CMake
-config packages).
+Packages are distributed only through this repository's GitHub releases
+(no AUR or distribution repositories). The README's install lines download
+`releases/latest/download/<fixed file name>`, so keep these names stable:
+
+| System | File (built by CI) | Packaging |
+| --- | --- | --- |
+| Arch, Artix | `fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst` | `packaging/arch/PKGBUILD` |
+| Debian 13 | `fcitx5-hangul-semoe-debian13-amd64.deb` | `packaging/debian/` |
+| Ubuntu 24.04+ | `fcitx5-hangul-semoe-ubuntu2404-amd64.deb` | `packaging/debian/` |
+| Fedora | `fcitx5-hangul-semoe-fedora-x86_64.rpm` | `packaging/fedora/` |
+
+All of them build from this checkout (`packaging/source-tree.sh` copies the
+working tree; the PKGBUILD builds the committed HEAD, or the working tree with
+`SEMOE_WORKTREE=1`). A local `makepkg` rewrites `pkgver` in the PKGBUILD;
+never commit that change. Keep the build free of distro-specific assumptions
+and buildable with fcitx5 5.1.7 (Ubuntu 24.04): guard newer APIs with
+`__has_include` or the macros fcitx defines.
+
+CI (`.github/workflows/build.yml`) runs on main and on pull requests: tests
+with ASan/UBSan on Arch, and each package built and installed in a clean
+container. A published release builds nothing: it attaches the packages of the
+passing build of its commit on main, so publish it only after that build
+passed (otherwise its run fails; publish it again).
+
+### Versions
+
+The version lives in `CMakeLists.txt` (`project(... VERSION)`),
+`packaging/arch/PKGBUILD` (`pkgver` and the prefix in `pkgver()`),
+`packaging/debian/changelog`, and `packaging/fedora/fcitx5-hangul-semoe.spec`
+(`Version` and `%changelog`). Bump them together in one commit,
+`build: bump version to X.Y.Z`, with a short English changelog entry in the
+Debian and Fedora files. When a change adds features or fixes worth a
+release, suggest bumping it.
+
+### Release notes
+
+Tag `vX.Y.Z`, title `X.Y.Z`. The body is Korean only: one paragraph per
+change, each starting with a bold sentence that says what users get, then
+why or how in plain words, issue numbers in the bold sentence (`(#3)`), and
+thanks to whoever reported or analysed it. Example:
+
+```
+**모아치기 타이머를 설정에서 바꿀 수 있습니다 (#3).** 글쇠를 누르는 간격이 사람마다 달라 40ms에서는 음절이 끊기는 경우가 있었습니다. 이제 설정에서 10~300ms로 정할 수 있습니다. 알려 주신 @someone 님께 감사드립니다.
+```
+
+An upstream Semoe data sync gets its own paragraph naming the upstream
+commit and what changed in the layout.

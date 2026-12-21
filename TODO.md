@@ -62,22 +62,23 @@ same commit that changes the state of a task.
 
 ## 4. Packaging and distribution
 
-- [x] Arch Linux: `packaging/arch/PKGBUILD` (`-git`, builds this checkout)
-- [ ] Arch: release PKGBUILD from a tagged tarball (needs the public repository URL)
-- [ ] Arch: AUR submission
-- [ ] Debian packaging
-- [ ] Ubuntu (PPA)
-- [ ] Fedora (spec file, COPR)
-- [ ] FreeBSD port
-- [x] CI: build + tests (ASan/UBSan) and makepkg on Arch
-- [ ] CI matrix for Debian, Ubuntu, Fedora, FreeBSD
+Distribution is through this repository's GitHub releases only (no AUR).
+
+- [x] Arch Linux PKGBUILD that builds this checkout
+- [x] Debian 13 and Ubuntu 24.04 packaging (`packaging/debian/`)
+- [x] Fedora packaging (`packaging/fedora/`)
+- [x] CI: tests (ASan/UBSan) and every package built and installed in a clean
+      container; a published release attaches the packages of its commit
+- [ ] First CI run on GitHub: verify the Debian, Ubuntu and Fedora builds
+      (only Arch was built locally)
+- [ ] First release (v0.1.0) once the repository is public
+- [ ] FreeBSD: build in a VM in CI and document a from-source install
+- [ ] Nix flake
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest
-      Semo-e_keyboard, regenerates `data/semoe.layout`, runs tests, and opens
-      a pull request when the data changed (`tools/sync-upstream.sh`,
-      `.github/workflows/sync-upstream.yml`)
-- [x] Build + run all tests in the sync workflow
-- [ ] Set the `SYNC_TOKEN` secret once the repository is on GitHub, so regular
-      CI also runs on sync PRs
+      Semo-e_keyboard, regenerates `data/semoe.layout`, builds, runs tests,
+      and opens a pull request when the data changed
+- [ ] Set the `SYNC_TOKEN` secret once the repository is on GitHub, so the
+      regular CI also runs on sync PRs
 
 ## 5. Later / nice to have
 
