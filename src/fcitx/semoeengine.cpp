@@ -4,8 +4,6 @@
  */
 #include "semoeengine.h"
 
-#include "engine.h"
-
 #include <fcitx-utils/charutils.h>
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/eventloopinterface.h>
@@ -30,12 +28,12 @@ namespace {
 constexpr char kConfigFile[] = "conf/semoe.conf";
 constexpr char kLayoutFile[] = "semoe/semoe.layout";
 
-semoe::Options toOptions(const SemoeConfig &config) {
-    semoe::Options options;
+SemoeOptions toOptions(const SemoeConfig &config) {
+    SemoeOptions options{};
     options.style = *config.inputStyle == SemoeInputStyle::Chord
-                        ? semoe::InputStyle::Chord
-                        : semoe::InputStyle::Sequential;
-    options.chordTimeoutMs = static_cast<uint32_t>(*config.chordTimeout);
+                        ? SEMOE_STYLE_CHORD
+                        : SEMOE_STYLE_SEQUENTIAL;
+    options.chord_timeout_ms = static_cast<uint32_t>(*config.chordTimeout);
     options.abbreviations = *config.abbreviations;
     return options;
 }
@@ -44,9 +42,12 @@ uint64_t monotonicMs() { return now(CLOCK_MONOTONIC) / 1000; }
 
 std::string locateLayout() {
 #if __has_include(<fcitx-utils/standardpaths.h>)
-    return StandardPaths::global().locate(StandardPathsType::PkgData, kLayoutFile).string();
+    return StandardPaths::global()
+        .locate(StandardPathsType::PkgData, kLayoutFile)
+        .string();
 #else
-    return StandardPath::global().locate(StandardPath::Type::PkgData, kLayoutFile);
+    return StandardPath::global().locate(StandardPath::Type::PkgData,
+                                         kLayoutFile);
 #endif
 }
 
@@ -55,14 +56,19 @@ std::string locateLayout() {
 class SemoeState final : public InputContextProperty {
 public:
     SemoeState(SemoeEngine *engine, InputContext *ic)
-        : engine_(engine), ic_(ic), core_(engine->layout(), toOptions(engine->config())) {
-        core_.setOldHangul(*engine->config().oldHangul);
+        : engine_(engine), ic_(ic),
+          core_(
+              semoe_engine_new(engine->layout(), toOptions(engine->config()))) {
+        if (!core_) {
+            throw std::runtime_error("Failed to create the Semoe engine");
+        }
+        semoe_engine_set_old_hangul(core_.get(), *engine->config().oldHangul);
     }
 
     void configure() {
-        commit(core_.flush());
-        core_.setOptions(toOptions(engine_->config()));
-        core_.setOldHangul(*engine_->config().oldHangul);
+        commit(semoe_engine_flush(core_.get()));
+        semoe_engine_set_options(core_.get(), toOptions(engine_->config()));
+        semoe_engine_set_old_hangul(core_.get(), *engine_->config().oldHangul);
         updateUI();
         armTimer();
     }
@@ -71,8 +77,9 @@ public:
         const Key key = event.key();
         const Key raw = event.rawKey();
 
-        if (!event.isRelease() && key.checkKeyList(*engine_->config().oldHangulToggleKey)) {
-            commit(core_.flush());
+        if (!event.isRelease() &&
+            key.checkKeyList(*engine_->config().oldHangulToggleKey)) {
+            commit(semoe_engine_flush(core_.get()));
             updateUI();
             engine_->toggleOldHangul(ic_);
             event.filterAndAccept();
@@ -83,37 +90,40 @@ public:
             return;
         }
 
-        semoe::KeyEvent ev;
+        SemoeKeyEvent ev{};
         ev.code = raw.code() ? static_cast<uint32_t>(raw.code())
                              : 0x80000000U | static_cast<uint32_t>(raw.sym());
         ev.release = event.isRelease();
-        ev.capsLock = raw.states().test(KeyState::CapsLock);
-        ev.timeMs = monotonicMs();
+        ev.caps_lock = raw.states().test(KeyState::CapsLock);
+        ev.time_ms = monotonicMs();
 
-        const KeyStates shortcutMods{KeyState::Ctrl, KeyState::Alt, KeyState::Super,
-                                     KeyState::Hyper};
+        const KeyStates shortcutMods{KeyState::Ctrl, KeyState::Alt,
+                                     KeyState::Super, KeyState::Hyper};
         const auto sym = key.sym();
         if (key.states() & shortcutMods) {
-            ev.type = semoe::KeyEvent::Type::Other;
+            ev.kind = SEMOE_KEY_OTHER;
         } else if (key.check(FcitxKey_BackSpace)) {
-            ev.type = semoe::KeyEvent::Type::Backspace;
+            ev.kind = SEMOE_KEY_BACKSPACE;
         } else if (key.check(FcitxKey_space)) {
-            ev.type = semoe::KeyEvent::Type::Space;
+            ev.kind = SEMOE_KEY_SPACE;
         } else if (sym >= 0x21 && sym <= 0x7E) {
-            ev.type = semoe::KeyEvent::Type::Char;
+            ev.kind = SEMOE_KEY_CHAR;
             char32_t ch = static_cast<char32_t>(sym);
             // The layout is defined for Caps Lock off; undo its case flip.
-            if (ev.capsLock && charutils::isupper(static_cast<char>(ch))) {
-                ch = static_cast<char32_t>(charutils::tolower(static_cast<char>(ch)));
-            } else if (ev.capsLock && charutils::islower(static_cast<char>(ch))) {
-                ch = static_cast<char32_t>(charutils::toupper(static_cast<char>(ch)));
+            if (ev.caps_lock && charutils::isupper(static_cast<char>(ch))) {
+                ch = static_cast<char32_t>(
+                    charutils::tolower(static_cast<char>(ch)));
+            } else if (ev.caps_lock &&
+                       charutils::islower(static_cast<char>(ch))) {
+                ch = static_cast<char32_t>(
+                    charutils::toupper(static_cast<char>(ch)));
             }
-            ev.ch = ch;
+            ev.ch = static_cast<uint32_t>(ch);
         } else {
-            ev.type = semoe::KeyEvent::Type::Other;
+            ev.kind = SEMOE_KEY_OTHER;
         }
 
-        const semoe::Result result = core_.process(ev);
+        const SemoeOutcome result = semoe_engine_process(core_.get(), &ev);
         commit(result);
         updateUI();
         armTimer();
@@ -123,27 +133,27 @@ public:
     }
 
     void flush() {
-        commit(core_.flush());
+        commit(semoe_engine_flush(core_.get()));
         updateUI();
         armTimer();
     }
 
     void clear() {
-        core_.clear();
+        semoe_engine_clear(core_.get());
         updateUI();
         armTimer();
     }
 
 private:
-    void commit(const semoe::Result &result) {
-        if (!result.commit.empty()) {
+    void commit(const SemoeOutcome &result) {
+        if (result.commit && *result.commit) {
             ic_->commitString(result.commit);
         }
     }
 
     void updateUI() {
         ic_->inputPanel().reset();
-        const std::string preedit = core_.preedit();
+        const std::string preedit = semoe_engine_preedit(core_.get());
         if (!preedit.empty()) {
             Text text;
             text.append(preedit, TextFormatFlag::HighLight);
@@ -159,23 +169,24 @@ private:
     }
 
     void armTimer() {
-        const auto deadline = core_.deadline();
-        if (!deadline) {
+        uint64_t deadline = 0;
+        if (!semoe_engine_deadline(core_.get(), &deadline)) {
             if (timer_) {
                 timer_->setEnabled(false);
             }
             return;
         }
-        const uint64_t usec = *deadline * 1000;
+        const uint64_t usec = deadline * 1000;
         if (timer_) {
             timer_->setTime(usec);
             timer_->setOneShot();
             return;
         }
         timer_ = engine_->instance()->eventLoop().addTimeEvent(
-            CLOCK_MONOTONIC, usec, 1000, [this](EventSourceTime *, uint64_t time) {
+            CLOCK_MONOTONIC, usec, 1000,
+            [this](EventSourceTime *, uint64_t time) {
                 // Do not destroy timer_ here; it is disabled after firing.
-                commit(core_.timeout(time / 1000));
+                commit(semoe_engine_timeout(core_.get(), time / 1000));
                 updateUI();
                 return true;
             });
@@ -183,7 +194,12 @@ private:
 
     SemoeEngine *engine_;
     InputContext *ic_;
-    semoe::Engine core_;
+    struct EngineDeleter {
+        void operator()(::SemoeEngine *engine) const {
+            semoe_engine_free(engine);
+        }
+    };
+    std::unique_ptr<::SemoeEngine, EngineDeleter> core_;
     std::unique_ptr<EventSourceTime> timer_;
 };
 
@@ -194,12 +210,13 @@ SemoeEngine::SemoeEngine(Instance *instance)
     if (path.empty()) {
         throw std::runtime_error("Semoe layout data not found");
     }
-    std::string error;
-    auto layout = semoe::Layout::loadFile(path, &error);
-    if (!layout) {
-        throw std::runtime_error("Failed to load Semoe layout: " + error);
+    char *error = nullptr;
+    layout_.reset(semoe_layout_load(path.c_str(), &error));
+    if (!layout_) {
+        std::string message = error ? error : "unknown error";
+        semoe_string_free(error);
+        throw std::runtime_error("Failed to load Semoe layout: " + message);
     }
-    layout_ = std::make_unique<semoe::Layout>(std::move(*layout));
 
     // Register the per-IC state before reloadConfig() iterates over it.
     instance_->inputContextManager().registerProperty("semoeState", &factory_);
@@ -211,11 +228,13 @@ SemoeEngine::SemoeEngine(Instance *instance)
 }
 
 void SemoeEngine::activate(const InputMethodEntry &, InputContextEvent &event) {
-    event.inputContext()->statusArea().addAction(StatusGroup::InputMethod, &oldHangulAction_);
+    event.inputContext()->statusArea().addAction(StatusGroup::InputMethod,
+                                                 &oldHangulAction_);
     updateAction(event.inputContext());
 }
 
-void SemoeEngine::deactivate(const InputMethodEntry &, InputContextEvent &event) {
+void SemoeEngine::deactivate(const InputMethodEntry &,
+                             InputContextEvent &event) {
     // Keep what was typed when switching input methods away.
     event.inputContext()->propertyFor(&factory_)->flush();
 }
@@ -251,7 +270,8 @@ void SemoeEngine::applyConfig() {
     });
 }
 
-std::string SemoeEngine::subModeLabelImpl(const InputMethodEntry &, InputContext &) {
+std::string SemoeEngine::subModeLabelImpl(const InputMethodEntry &,
+                                          InputContext &) {
     return *config_.oldHangul ? "옛" : "";
 }
 
@@ -265,7 +285,8 @@ void SemoeEngine::toggleOldHangul(InputContext *ic) {
 void SemoeEngine::updateAction(InputContext *ic) {
     const bool old = *config_.oldHangul;
     oldHangulAction_.setShortText(old ? "옛" : "현");
-    oldHangulAction_.setLongText(old ? _("Old Hangul mode") : _("Modern Hangul mode"));
+    oldHangulAction_.setLongText(old ? _("Old Hangul mode")
+                                     : _("Modern Hangul mode"));
     oldHangulAction_.update(ic);
     ic->updateUserInterface(UserInterfaceComponent::StatusArea);
 }

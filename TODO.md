@@ -25,7 +25,7 @@ same commit that changes the state of a task.
 - [x] Cross-check modern combination rules against the spec appendix
 - [x] Test that `data/semoe.layout` is up to date with the converter
 
-## 2. Core engine (`src/core`)
+## 2. Core engine (`crates/semoe-core`)
 
 - [x] Layout data loader
 - [x] Jamo utilities: classification, syllable rendering (precomposed or
@@ -39,6 +39,8 @@ same commit that changes the state of a task.
 - [x] Old Hangul mode (number row jamo, abbreviations off)
 - [x] Symbol extension (Shift+J, then Shift+K/L/; for stages 1-3)
 - [x] Unit tests for each of the above, including spec examples
+- [x] Port the core from C++ to Rust behind a C ABI, built by CMake via cargo
+- [ ] Check the 1.75 minimum Rust version in CI (Ubuntu 24.04 package build)
 - [ ] Verify chord timer semantics against Nalgaeset on Windows (from last
       press vs. from first press) and tune the default
 - [ ] Symbol-compose behaviour on Backspace and on unknown follow-up keys:

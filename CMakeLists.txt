@@ -11,7 +11,9 @@ include(GNUInstallDirs)
 option(ENABLE_FCITX "Build the Fcitx 5 addon" ON)
 option(ENABLE_TEST "Build tests" ON)
 
-add_subdirectory(src/core)
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(SemoeRust)
+
 if (ENABLE_FCITX)
     add_subdirectory(src/fcitx)
 endif()

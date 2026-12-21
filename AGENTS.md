@@ -47,12 +47,14 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the architecture and
 ## Repository layout
 
 ```
-src/core/            Fcitx-independent engine (static library, unit-tested)
-src/fcitx/           Fcitx 5 addon glue (engine, config, addon metadata)
+crates/semoe-core/   Fcitx-independent engine in Rust (unit-tested)
+crates/semoe-fcitx/  C ABI over the engine (staticlib + include/semoe.h)
+cmake/               CMake module that builds the crates with cargo
+src/fcitx/           Fcitx 5 addon glue in C++ (engine, config, metadata)
 data/                Generated layout data shipped to users (CC BY-SA 4.0)
 tools/               Data converter from Nalgaeset XML and helper scripts
 third_party/semo-e/  Pinned upstream Semoe XML used as converter input
-test/                Unit tests for the core and data
+test/                Converter and Fcitx integration tests
 packaging/<distro>/  Distribution packaging (Arch first)
 docs/                Design notes
 ```
@@ -62,8 +64,15 @@ docs/                Design notes
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure   # includes cargo test
 ```
+
+CMake runs cargo (`--offline --locked`) to build the core into the build
+directory. The crates use no external dependencies; keep it that way so
+packages build offline with the distribution's Rust (1.75 on Ubuntu 24.04,
+the `rust-version` in `Cargo.toml`), and keep `Cargo.lock` at version 3.
+While working on the core alone, `cargo test` and
+`cargo clippy --all-targets -- -D warnings` are enough.
 
 Regenerate the layout data after touching the converter or upstream XML:
 
@@ -78,14 +87,17 @@ workflow does this daily and opens a pull request).
 
 ## Engineering rules
 
-- `src/core` must not depend on Fcitx. It takes key events with explicit
+- `crates/semoe-core` must not depend on Fcitx. It takes key events with explicit
   timestamps and returns commit/preedit results, so it can be tested
   deterministically and reused (e.g. by an IBus port).
-- The layout behaviour is data-driven: never hard-code layout tables in C++.
+- The layout behaviour is data-driven: never hard-code layout tables in code.
   Add what the engine needs to the data format and the converter instead.
 - Faithfulness to the upstream spec beats cleverness. When the Nalgaeset XML and
   the spec PDF disagree, follow the XML (it is what users run today) and note
   the discrepancy in docs/DESIGN.md.
+- Rust 2021 formatted with `cargo fmt` (`rustfmt.toml`), clippy clean.
+  Every C ABI function catches panics; the header `crates/semoe-fcitx/include/semoe.h`
+  is written by hand and must match `crates/semoe-fcitx/src/lib.rs`.
 - C++20, `clang-format` style from `.clang-format`. Python tools use only the
   standard library and must run with `python3 -I`.
 - Never copy code from openwnn-korean (Apache-2.0). It may only be used to

@@ -23,8 +23,11 @@ abbreviation substitution of a composed syllable. The 3beol libhangul fork
 ships Semoe 2014-2018 only as sequential keyboards. Retrofitting chords into
 libhangul would require changing its public input-context model.
 
-Instead this project has its own small engine (`src/core`) and a thin Fcitx 5
-addon (`src/fcitx`). It installs as a separate addon (`semoe`), so it
+Instead this project has its own small engine written in Rust
+(`crates/semoe-core`), a C ABI over it (`crates/semoe-fcitx`, a static
+library with the header `include/semoe.h`), and a thin Fcitx 5 addon in C++
+(`src/fcitx`) that links the static library. Fcitx's addon API is C++ only,
+so the glue stays in C++; everything that decides what is typed is in Rust. It installs as a separate addon (`semoe`), so it
 coexists with fcitx5-hangul. libhangul may still be used later for Hanja
 conversion (see TODO.md).
 
@@ -40,7 +43,7 @@ They differ only in:
 | Automata | `A\|B\|C ? 1 : 0` (stay composing) | state 0/1 (initial) / 2 (medial+final) |
 | Timer | 40 ms auto-finish when not in symbol mode; deferred space | none |
 
-Therefore we ship **one data file** and implement the two automata in C++.
+Therefore we ship **one data file** and implement the two automata in the engine.
 
 ### Key values
 
@@ -56,7 +59,7 @@ Each key value is a Nalgaeset expression. The relevant variables:
 | `C1\|n` | Set `T = n` (symbol extension control) | symbol extension control |
 
 The converter evaluates each expression for every combination of
-`(T, P, N&2)` and writes the result table, so the C++ side never parses
+`(T, P, N&2)` and writes the result table, so the engine never parses
 Nalgaeset expressions.
 
 ### Unit names
@@ -96,7 +99,7 @@ Only when the syllable is finished is the abbreviation committed, so
 intermediate abbreviations can be passed through (`국가 → 공격`) and backspace
 returns to the previous one. Abbreviations are disabled in Old Hangul mode.
 
-## Engine (`src/core`)
+## Engine (`crates/semoe-core`)
 
 ```
 Key event (press/release, keysym, keycode, timestamp, modifiers)
@@ -109,7 +112,7 @@ Key event (press/release, keysym, keycode, timestamp, modifiers)
   → Result        : commit string, preedit string, "consumed" flag
 ```
 
-- Time is injected: the engine exposes `nextDeadline()` and `onTimer(now)`. The
+- Time is injected: the engine exposes `deadline()` and `timeout(now)`. The
   Fcitx layer arms an event-loop timer for the deadline.
 - Key repeat of an already pressed key is ignored in chord mode.
 - Backspace while composing undoes the last unit (`ByUnitStep`), as in the
@@ -134,6 +137,17 @@ Key event (press/release, keysym, keycode, timestamp, modifiers)
   abbreviations by the `abbreviations` option.
 - A key action of kind `char` ends the syllable and goes through the symbol
   state machine; a jamo key commits any pending symbol interim first.
+
+## C ABI (`crates/semoe-fcitx`)
+
+- Opaque handles: `SemoeLayout` (shared, reference-counted; an engine keeps
+  its layout alive) and `SemoeEngine` (one per input context).
+- Strings returned by an engine stay valid until the next call on that
+  engine; the caller copies them.
+- Every entry point runs inside `catch_unwind`, so a panic never unwinds into
+  C++; it returns an empty result instead.
+- The addon links the static library with `--exclude-libs,ALL`, so the Rust
+  standard library's symbols are not exported from `libsemoe.so`.
 
 ## Fcitx layer (`src/fcitx`)
 

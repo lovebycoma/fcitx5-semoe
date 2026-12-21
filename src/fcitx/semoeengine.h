@@ -5,7 +5,7 @@
 #ifndef FCITX5_HANGUL_SEMOE_SEMOEENGINE_H
 #define FCITX5_HANGUL_SEMOE_SEMOEENGINE_H
 
-#include "layout.h"
+#include "semoe.h"
 
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/enum.h>
@@ -27,13 +27,15 @@ namespace fcitx {
 
 enum class SemoeInputStyle { Chord, Sequential };
 
-FCITX_CONFIG_ENUM_NAME_WITH_I18N(SemoeInputStyle, N_("Chord (한 번에 모아치기)"),
+FCITX_CONFIG_ENUM_NAME_WITH_I18N(SemoeInputStyle,
+                                 N_("Chord (한 번에 모아치기)"),
                                  N_("Sequential (이어치기 & 중종성 모아치기)"));
 
 FCITX_CONFIGURATION(
     SemoeConfig,
-    OptionWithAnnotation<SemoeInputStyle, SemoeInputStyleI18NAnnotation> inputStyle{
-        this, "InputStyle", _("Input style"), SemoeInputStyle::Chord};
+    OptionWithAnnotation<SemoeInputStyle, SemoeInputStyleI18NAnnotation>
+        inputStyle{this, "InputStyle", _("Input style"),
+                   SemoeInputStyle::Chord};
     Option<int, IntConstrain> chordTimeout{this, "ChordTimeout",
                                            _("Chord timeout (ms)"), 40,
                                            IntConstrain(10, 300)};
@@ -52,20 +54,24 @@ class SemoeEngine final : public InputMethodEngineV2 {
 public:
     explicit SemoeEngine(Instance *instance);
 
-    void activate(const InputMethodEntry &entry, InputContextEvent &event) override;
-    void deactivate(const InputMethodEntry &entry, InputContextEvent &event) override;
+    void activate(const InputMethodEntry &entry,
+                  InputContextEvent &event) override;
+    void deactivate(const InputMethodEntry &entry,
+                    InputContextEvent &event) override;
     void keyEvent(const InputMethodEntry &entry, KeyEvent &keyEvent) override;
-    void reset(const InputMethodEntry &entry, InputContextEvent &event) override;
+    void reset(const InputMethodEntry &entry,
+               InputContextEvent &event) override;
 
     void reloadConfig() override;
     const Configuration *getConfig() const override { return &config_; }
     void setConfig(const RawConfig &rawConfig) override;
 
-    std::string subModeLabelImpl(const InputMethodEntry &, InputContext &) override;
+    std::string subModeLabelImpl(const InputMethodEntry &,
+                                 InputContext &) override;
 
     Instance *instance() const { return instance_; }
     const SemoeConfig &config() const { return config_; }
-    const semoe::Layout &layout() const { return *layout_; }
+    const ::SemoeLayout *layout() const { return layout_.get(); }
 
     void toggleOldHangul(InputContext *ic);
 
@@ -75,7 +81,12 @@ private:
 
     Instance *instance_;
     SemoeConfig config_;
-    std::unique_ptr<semoe::Layout> layout_;
+    struct LayoutDeleter {
+        void operator()(::SemoeLayout *layout) const {
+            semoe_layout_free(layout);
+        }
+    };
+    std::unique_ptr<::SemoeLayout, LayoutDeleter> layout_;
     FactoryFor<SemoeState> factory_;
     SimpleAction oldHangulAction_;
 };

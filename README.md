@@ -117,7 +117,7 @@ fcitx5 설정에서 **한글 (세모이)** 옆의 설정 버튼을 누릅니다.
 
 ## 직접 빌드하기
 
-CMake 3.21 이상, C++20 컴파일러, fcitx5 5.1 이상의 개발 파일, extra-cmake-modules가 필요합니다. Python 3이 있으면 자판 데이터 변환기 테스트도 같이 돕니다.
+CMake 3.21 이상, C++20 컴파일러, Rust 1.75 이상(cargo), fcitx5 5.1 이상의 개발 파일, extra-cmake-modules가 필요합니다. 엔진은 Rust로 짜여 있고 외부 크레이트를 쓰지 않아 인터넷 없이 빌드됩니다. Python 3이 있으면 자판 데이터 변환기 테스트도 같이 돕니다.
 
 ```sh
 git clone https://github.com/lovebycoma/fcitx5-hangul-semoe.git

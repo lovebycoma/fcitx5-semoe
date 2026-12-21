@@ -1,0 +1,14 @@
+[package]
+name = "semoe-fcitx"
+description = "C ABI used by the Semoe fcitx5 addon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+semoe-core = { path = "../semoe-core" }

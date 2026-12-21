@@ -1,4 +1,4 @@
-add_subdirectory(core)
+semoe_add_cargo_test(core)
 
 find_package(Python3 COMPONENTS Interpreter)
 if (Python3_FOUND)
