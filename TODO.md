@@ -1,0 +1,71 @@
+# TODO
+
+Legend: `[x]` done, `[ ]` open, `[~]` in progress. Keep this file updated in the
+same commit that changes the state of a task.
+
+## 0. Project setup
+
+- [x] AGENTS.md, design notes, TODO list
+- [x] README.md (English) and README.ko.md (Korean)
+- [x] Licenses (LGPL-2.1-or-later for code, CC BY-SA 4.0 for data)
+- [x] Pin upstream Semoe XML in `third_party/semo-e/`
+- [x] `.clang-format`, `.gitignore`
+- [ ] CMake skeleton
+
+## 1. Layout data
+
+- [ ] Nalgaeset unit-name table derived from Unicode jamo names
+- [ ] Converter `tools/nalgaeset2semoe.py`
+  - [ ] Key table: evaluate expressions for every (T, CapsLock, ScrollLock)
+  - [ ] Unit combination rules (`UnitMixTable`), incl. virtual unit 500
+  - [ ] Abbreviations (`HanSubstTable`)
+  - [ ] Symbol extension state machine (`UserCompoTable`)
+  - [ ] Candidate table (`UserCandiTable`)
+- [ ] Cross-check combinations against openwnn-korean `COMB_SEBUL_SEMOE`
+- [ ] Cross-check modern combination rules against the spec appendix
+- [ ] Test that `data/semoe.layout` is up to date with the converter
+
+## 2. Core engine (`src/core`)
+
+- [ ] Layout data loader
+- [ ] Jamo utilities: classification, syllable rendering (precomposed or
+      conjoining sequence with fillers)
+- [ ] Composer: slots, order-independent combination, unit-step undo
+- [ ] Sequential mode automaton (initial / medial+final states)
+- [ ] Chord mode: pressed-key tracking, all-released flush, timer flush,
+      key-repeat suppression, deferred space ("- - Space -" → "강 ")
+- [ ] Abbreviation lookup in preedit and on commit
+- [ ] Caps Lock upper-row symbols
+- [ ] Old Hangul mode (number row jamo, abbreviations off)
+- [ ] Symbol extension (Shift+J, then Shift+K/L/; for stages 1-3)
+- [ ] Unit tests for each of the above, including spec examples
+
+## 3. Fcitx 5 addon (`src/fcitx`)
+
+- [ ] Engine skeleton (`InputMethodEngineV2`, per-IC state)
+- [ ] Key press/release handling and pass-through of unconsumed events
+- [ ] Chord timer via Fcitx event loop
+- [ ] Preedit/commit, reset and focus-out behaviour
+- [ ] Configuration: input style, timer, abbreviations, Old Hangul hotkey
+- [ ] Status area action for Old Hangul mode
+- [ ] Addon/IM metadata, icon, metainfo
+- [ ] Test with Fcitx testfrontend (`Fcitx5::Module::TestFrontend`)
+- [ ] Manual test on X11 and Wayland (GTK, Qt, terminal)
+
+## 4. Packaging and distribution
+
+- [ ] Arch Linux: `packaging/arch/PKGBUILD` (+ `-git` variant)
+- [ ] Arch: AUR submission
+- [ ] Debian packaging
+- [ ] Ubuntu (PPA)
+- [ ] Fedora (spec file, COPR)
+- [ ] FreeBSD port
+- [ ] CI (build + tests on Arch; later matrix for other distros)
+
+## 5. Later / nice to have
+
+- [ ] Hanja conversion via libhangul
+- [ ] Candidate list from `UserCandiTable` (e.g. 가가 → 가가호호)
+- [ ] Physical keycode mapping option for Dvorak/Colemak system layouts
+- [ ] Other Semoe variants (direct-type 직결식, two-set hybrids)
+- [ ] Translations (po/) for the configuration UI

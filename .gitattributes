@@ -1,0 +1,2 @@
+# Upstream files are kept byte-for-byte identical to the pinned commit.
+third_party/semo-e/*.xml -text -diff
