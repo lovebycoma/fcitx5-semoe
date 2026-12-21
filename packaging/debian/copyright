@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: fcitx5-hangul-semoe
+Source: https://github.com/lovebycoma/fcitx5-hangul-semoe
+
+Files: *
+Copyright: 2026 fcitx5-hangul-semoe contributors
+License: LGPL-2.1-or-later
+ On Debian systems, the full text of the GNU Lesser General Public License
+ version 2.1 can be found in /usr/share/common-licenses/LGPL-2.1.
+
+Files: data/* third_party/semo-e/*
+Copyright: Sinseiki (ssgi.kr)
+License: CC-BY-SA-4.0
+ The Semoe keyboard layout data. The full text of the license is in
+ LICENSES/CC-BY-SA-4.0.txt of the source.

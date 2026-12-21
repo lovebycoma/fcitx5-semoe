@@ -1,0 +1,7 @@
+post_install() {
+    echo ">>> fcitx5를 재시작한 뒤(fcitx5 -rd) 설정에서 '한글 (세모이)'를 추가하세요."
+}
+
+post_upgrade() {
+    echo ">>> fcitx5를 재시작해야(fcitx5 -rd) 새 버전이 적용됩니다."
+}
