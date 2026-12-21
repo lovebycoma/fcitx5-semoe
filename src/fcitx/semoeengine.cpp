@@ -10,7 +10,11 @@
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/eventloopinterface.h>
 #include <fcitx-utils/log.h>
+#if __has_include(<fcitx-utils/standardpaths.h>)
 #include <fcitx-utils/standardpaths.h>
+#else
+#include <fcitx-utils/standardpath.h> // fcitx5 < 5.1.13 (Ubuntu 24.04, Debian 13)
+#endif
 #include <fcitx/inputcontext.h>
 #include <fcitx/inputpanel.h>
 #include <fcitx/statusarea.h>
@@ -37,6 +41,14 @@ semoe::Options toOptions(const SemoeConfig &config) {
 }
 
 uint64_t monotonicMs() { return now(CLOCK_MONOTONIC) / 1000; }
+
+std::string locateLayout() {
+#if __has_include(<fcitx-utils/standardpaths.h>)
+    return StandardPaths::global().locate(StandardPathsType::PkgData, kLayoutFile).string();
+#else
+    return StandardPath::global().locate(StandardPath::Type::PkgData, kLayoutFile);
+#endif
+}
 
 } // namespace
 
@@ -178,12 +190,12 @@ private:
 SemoeEngine::SemoeEngine(Instance *instance)
     : instance_(instance),
       factory_([this](InputContext &ic) { return new SemoeState(this, &ic); }) {
-    const auto path = StandardPaths::global().locate(StandardPathsType::PkgData, kLayoutFile);
+    const std::string path = locateLayout();
     if (path.empty()) {
         throw std::runtime_error("Semoe layout data not found");
     }
     std::string error;
-    auto layout = semoe::Layout::loadFile(path.string(), &error);
+    auto layout = semoe::Layout::loadFile(path, &error);
     if (!layout) {
         throw std::runtime_error("Failed to load Semoe layout: " + error);
     }
@@ -260,4 +272,8 @@ void SemoeEngine::updateAction(InputContext *ic) {
 
 } // namespace fcitx
 
-FCITX_ADDON_FACTORY_V2(semoe, fcitx::SemoeEngineFactory);
+#ifdef FCITX_ADDON_FACTORY_V2_BACKWARDS
+FCITX_ADDON_FACTORY_V2_BACKWARDS(semoe, fcitx::SemoeEngineFactory)
+#else
+FCITX_ADDON_FACTORY(fcitx::SemoeEngineFactory)
+#endif
