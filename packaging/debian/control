@@ -3,6 +3,8 @@ Section: utils
 Priority: optional
 Maintainer: fcitx5-hangul-semoe contributors <fcitx5-hangul-semoe@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc,
                cmake,
                g++,
                extra-cmake-modules,

@@ -48,7 +48,7 @@ jobs:
         if: steps.sync.outputs.status == 'changed'
         run: |
           docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c '
-            pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules fcitx5 python &&
+            pacman -Syu --noconfirm --needed base-devel rust cmake extra-cmake-modules fcitx5 python &&
             cmake -B /tmp/build -S /src && cmake --build /tmp/build -j"$(nproc)" &&
             ctest --test-dir /tmp/build --output-on-failure'
 

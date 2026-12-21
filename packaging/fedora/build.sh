@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds an RPM from this checkout into build/rpm/RPMS.
-# Needs: sudo dnf install rpm-build cmake gcc-c++ extra-cmake-modules fcitx5-devel python3
+# Needs: sudo dnf install rpm-build cargo rust cmake gcc-c++ extra-cmake-modules fcitx5-devel python3
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 top="$root/build/rpm"

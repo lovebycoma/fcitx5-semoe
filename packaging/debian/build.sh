@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds a .deb from this checkout into build/deb.
-# Needs: sudo apt install build-essential debhelper cmake extra-cmake-modules libfcitx5core-dev fcitx5-modules-dev
+# Needs: sudo apt install build-essential debhelper cargo rustc cmake extra-cmake-modules libfcitx5core-dev fcitx5-modules-dev
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 out="$root/build/deb"

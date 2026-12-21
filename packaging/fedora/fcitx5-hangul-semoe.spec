@@ -7,6 +7,8 @@ URL:            https://github.com/lovebycoma/fcitx5-hangul-semoe
 Source0:        %{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64 aarch64
 
+BuildRequires:  cargo
+BuildRequires:  rust
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  extra-cmake-modules
