@@ -75,7 +75,8 @@ Distribution is through this repository's GitHub releases only (no AUR).
       (only Arch was built locally)
 - [ ] First release (v0.1.0) once the repository is public
 - [ ] FreeBSD: build in a VM in CI and document a from-source install
-- [ ] Nix flake
+- [x] Nix flake (`flake.nix`, `packaging/nix/package.nix`, built in CI)
+- [ ] Try the Nix package on a NixOS machine
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest
       Semo-e_keyboard, regenerates `data/semoe.layout`, builds, runs tests,
       and opens a pull request when the data changed

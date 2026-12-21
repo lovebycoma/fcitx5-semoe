@@ -129,6 +129,19 @@ jobs:
           name: arch
           path: out/*.pkg.tar.zst
 
+  nix:
+    name: Package (Nix)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Build the flake package
+        run: |
+          nix build --print-build-logs
+          test -f result/share/fcitx5/semoe/semoe.layout
+          test -f result/lib/fcitx5/libsemoe.so
+
   release:
     name: Attach packages to the release
     if: github.event_name == 'release'

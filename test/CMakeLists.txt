@@ -8,6 +8,6 @@ if (Python3_FOUND)
                 "${PROJECT_SOURCE_DIR}")
 endif()
 
-if (ENABLE_FCITX)
+if (ENABLE_FCITX AND ENABLE_FCITX_TEST)
     add_subdirectory(fcitx)
 endif()

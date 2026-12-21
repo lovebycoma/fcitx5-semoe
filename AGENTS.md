@@ -126,6 +126,7 @@ Packages are distributed only through this repository's GitHub releases
 | Debian 13 | `fcitx5-hangul-semoe-debian13-amd64.deb` | `packaging/debian/` |
 | Ubuntu 24.04+ | `fcitx5-hangul-semoe-ubuntu2404-amd64.deb` | `packaging/debian/` |
 | Fedora | `fcitx5-hangul-semoe-fedora-x86_64.rpm` | `packaging/fedora/` |
+| NixOS | (none: users build the flake) | `flake.nix`, `packaging/nix/` |
 
 All of them build from this checkout (`packaging/source-tree.sh` copies the
 working tree; the PKGBUILD builds the committed HEAD, or the working tree with
@@ -144,8 +145,9 @@ passed (otherwise its run fails; publish it again).
 
 The version lives in `CMakeLists.txt` (`project(... VERSION)`),
 `packaging/arch/PKGBUILD` (`pkgver` and the prefix in `pkgver()`),
-`packaging/debian/changelog`, and `packaging/fedora/fcitx5-hangul-semoe.spec`
-(`Version` and `%changelog`). Bump them together in one commit,
+`packaging/debian/changelog`, `packaging/fedora/fcitx5-hangul-semoe.spec`
+(`Version` and `%changelog`), `packaging/nix/package.nix` (`version`), and
+`Cargo.toml` (`workspace.package.version`). Bump them together in one commit,
 `build: bump version to X.Y.Z`, with a short English changelog entry in the
 Debian and Fedora files. When a change adds features or fixes worth a
 release, suggest bumping it.

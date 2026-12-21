@@ -72,11 +72,27 @@ sudo dnf install https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/late
 | Ubuntu 24.04 이상 | [fcitx5-hangul-semoe-ubuntu2404-amd64.deb](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-ubuntu2404-amd64.deb) |
 | Fedora (현재 릴리스) | [fcitx5-hangul-semoe-fedora-x86_64.rpm](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-fedora-x86_64.rpm) |
 
+**NixOS:** flake를 inputs에 넣고, 패키지를 fcitx5 애드온에 더합니다. CI에서 빌드는 확인하지만 실제 NixOS 컴퓨터에서는 아직 써 보지 못했습니다.
+
+```nix
+# flake.nix inputs
+fcitx5-hangul-semoe.url = "github:lovebycoma/fcitx5-hangul-semoe";
+
+# configuration.nix
+i18n.inputMethod = {
+  enable = true;
+  type = "fcitx5";
+  fcitx5.addons = [
+    inputs.fcitx5-hangul-semoe.packages.${pkgs.system}.default
+  ];
+};
+```
+
 **그 밖의 시스템**(다른 배포판, FreeBSD, 다른 아키텍처)은 [직접 빌드하기](#직접-빌드하기)에 있습니다.
 
 **켜기:** fcitx5를 재시작한 뒤(`fcitx5 -rd`, 또는 로그아웃 후 다시 로그인) fcitx5 설정(`fcitx5-configtool`)의 입력기 목록에 **한글 (세모이)** 를 추가합니다.
 
-**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. 설정은 그대로 남습니다.
+**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. NixOS에서는 `nix flake update fcitx5-hangul-semoe` 후 다시 빌드합니다. 설정은 그대로 남습니다.
 
 ## 사용법
 
@@ -113,7 +129,7 @@ fcitx5 설정에서 **한글 (세모이)** 옆의 설정 버튼을 누릅니다.
 
 ## 제거
 
-`sudo pacman -R fcitx5-hangul-semoe`, `sudo apt remove fcitx5-hangul-semoe`, `sudo dnf remove fcitx5-hangul-semoe` 중 쓰는 시스템의 명령을 실행합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
+`sudo pacman -R fcitx5-hangul-semoe`, `sudo apt remove fcitx5-hangul-semoe`, `sudo dnf remove fcitx5-hangul-semoe` 중 쓰는 시스템의 명령을 실행합니다. NixOS에서는 `fcitx5.addons`와 flake inputs에서 지우고 다시 빌드합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
 
 ## 직접 빌드하기
 

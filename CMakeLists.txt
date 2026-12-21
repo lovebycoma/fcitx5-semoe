@@ -10,6 +10,7 @@ include(GNUInstallDirs)
 
 option(ENABLE_FCITX "Build the Fcitx 5 addon" ON)
 option(ENABLE_TEST "Build tests" ON)
+option(ENABLE_FCITX_TEST "Build the Fcitx integration test (needs the TestFrontend module)" ON)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(SemoeRust)
