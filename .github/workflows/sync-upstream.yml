@@ -4,7 +4,7 @@
 # Repository settings needed: Settings > Actions > General > Workflow
 # permissions > "Allow GitHub Actions to create and approve pull requests".
 # Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so the
-# data tests run here; set the SYNC_TOKEN secret (a fine-grained PAT with
+# full build and tests run here; set the SYNC_TOKEN secret (a fine-grained PAT with
 # contents + pull-requests write) if the regular CI should run on the PR too.
 name: sync-upstream
 
@@ -43,6 +43,14 @@ jobs:
             echo EOF
           } >> "$GITHUB_OUTPUT"
           rm sync.log
+
+      - name: Build and test with the new data
+        if: steps.sync.outputs.status == 'changed'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c '
+            pacman -Syu --noconfirm --needed base-devel cmake extra-cmake-modules fcitx5 python &&
+            cmake -B /tmp/build -S /src && cmake --build /tmp/build -j"$(nproc)" &&
+            ctest --test-dir /tmp/build --output-on-failure'
 
       - name: Open pull request
         if: steps.sync.outputs.status == 'changed'

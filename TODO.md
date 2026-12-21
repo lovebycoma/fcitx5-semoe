@@ -62,19 +62,22 @@ same commit that changes the state of a task.
 
 ## 4. Packaging and distribution
 
-- [ ] Arch Linux: `packaging/arch/PKGBUILD` (+ `-git` variant)
+- [x] Arch Linux: `packaging/arch/PKGBUILD` (`-git`, builds this checkout)
+- [ ] Arch: release PKGBUILD from a tagged tarball (needs the public repository URL)
 - [ ] Arch: AUR submission
 - [ ] Debian packaging
 - [ ] Ubuntu (PPA)
 - [ ] Fedora (spec file, COPR)
 - [ ] FreeBSD port
-- [ ] CI (build + tests on Arch; later matrix for other distros)
+- [x] CI: build + tests (ASan/UBSan) and makepkg on Arch
+- [ ] CI matrix for Debian, Ubuntu, Fedora, FreeBSD
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest
       Semo-e_keyboard, regenerates `data/semoe.layout`, runs tests, and opens
       a pull request when the data changed (`tools/sync-upstream.sh`,
       `.github/workflows/sync-upstream.yml`)
-- [ ] Once the C++ build exists: build + run all tests in the sync workflow,
-      and set the `SYNC_TOKEN` secret so regular CI runs on sync PRs
+- [x] Build + run all tests in the sync workflow
+- [ ] Set the `SYNC_TOKEN` secret once the repository is on GitHub, so regular
+      CI also runs on sync PRs
 
 ## 5. Later / nice to have
 
