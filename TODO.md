@@ -7,7 +7,7 @@ same commit that changes the state of a task.
 
 - [x] AGENTS.md, design notes, TODO list
 - [x] README.md (Korean)
-- [x] Licenses (LGPL-2.1-or-later for code, CC BY-SA 4.0 for data)
+- [x] Licenses (MIT for code, CC BY-SA 4.0 for data)
 - [x] Pin upstream Semoe XML in `third_party/semo-e/`
 - [x] `.clang-format`, `.gitignore`
 - [x] CMake skeleton

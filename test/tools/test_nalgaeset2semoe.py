@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT
 """Tests for tools/nalgaeset2semoe.py. Run: python3 -I THIS_FILE REPO_ROOT"""
 
 import importlib.util

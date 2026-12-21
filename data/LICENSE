@@ -1,3 +1,24 @@
+Data licenses
+=============
+
+data/semoe.layout, third_party/semo-e/*
+----------------------------------------
+The Semoe keyboard (세벌식 모아치기 e) by Sinseiki (ssgi.kr),
+https://github.com/Sinseiki/Semo-e_keyboard, licensed under Creative Commons
+Attribution-ShareAlike 4.0 International
+(https://creativecommons.org/licenses/by-sa/4.0/).
+
+third_party/semo-e/*.xml are unmodified copies of the upstream Nalgaeset
+layout files (commit in third_party/semo-e/UPSTREAM). data/semoe.layout is
+converted from them by tools/nalgaeset2semoe.py: the key table, combination
+rules, abbreviations, symbol abbreviations and candidates, in another format.
+data/semoe.layout is distributed under the same license.
+
+The code of this project is under the MIT License (../LICENSE); it is not an
+adaptation of the layout and is not covered by the license below.
+
+The full text of CC BY-SA 4.0 follows.
+
 Attribution-ShareAlike 4.0 International
 
 =======================================================================

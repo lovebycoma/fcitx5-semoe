@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT
  */
 #ifndef SEMOE_CORE_JAMO_H
 #define SEMOE_CORE_JAMO_H

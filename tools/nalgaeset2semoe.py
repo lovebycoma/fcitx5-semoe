@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT
 """Convert a Nalgaeset (날개셋) Semoe layout XML into the semoe.layout format.
 
 The output is a line-based, tab-separated text file that the C++ engine loads

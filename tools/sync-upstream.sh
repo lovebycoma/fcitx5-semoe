@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
-# SPDX-License-Identifier: LGPL-2.1-or-later
+# SPDX-License-Identifier: MIT
 #
 # Pull the latest Semoe layout from upstream, regenerate data/semoe.layout and
 # run the data tests. Usage: tools/sync-upstream.sh [REF]   (default: HEAD of
@@ -32,7 +32,13 @@ fi
 # loudly, which is what we want.
 cp "$WORK/upstream/세모이 (한 번에 모아치기).xml" "$DEST/semoe-chord.xml"
 cp "$WORK/upstream/세모이 (이어치기 & 중종성 모아치기).xml" "$DEST/semoe-sequential.xml"
-cp "$WORK/upstream/LICENSE" "$ROOT/LICENSES/CC-BY-SA-4.0.txt"
+# data/LICENSE ends with the upstream license text; stop if it changed, since
+# a license change needs a person to review it.
+if ! sed '1,/^The full text of CC BY-SA 4.0 follows.$/d' "$ROOT/data/LICENSE" | sed '1d' \
+        | cmp -s - "$WORK/upstream/LICENSE"; then
+    echo "The upstream LICENSE changed; review it and update data/LICENSE." >&2
+    exit 1
+fi
 printf '%s %s\n' "$URL" "$COMMIT" > "$DEST/UPSTREAM"
 
 python3 -I "$ROOT/tools/nalgaeset2semoe.py" "$DEST/semoe-chord.xml" -o "$ROOT/data/semoe.layout"

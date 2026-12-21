@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
- * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-License-Identifier: MIT
  *
  * Drives the real addon through Fcitx's test frontend, including key
  * release events.

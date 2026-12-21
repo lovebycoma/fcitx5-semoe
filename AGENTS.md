@@ -93,10 +93,14 @@ workflow does this daily and opens a pull request).
 
 ## Licensing
 
-- Code: LGPL-2.1-or-later (same as fcitx5-hangul and libhangul).
+- Code: MIT (`LICENSE`). Every source file carries
+  `SPDX-License-Identifier: MIT`. Do not copy code from LGPL/GPL projects
+  (fcitx5-hangul, libhangul); use them only as references.
 - Layout data in `data/` and `third_party/semo-e/`: CC BY-SA 4.0, derived from
   the Semoe keyboard by Sinseiki. Keep attribution (and the ssgi.kr credit
-  the author asks for) in README files and package metadata.
+  the author asks for) in README files and package metadata. `data/LICENSE`
+  describes the data and ends with the upstream license text;
+  `tools/sync-upstream.sh` stops if the upstream license changes.
 
 ## Distribution and releases
 

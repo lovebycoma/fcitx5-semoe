@@ -8,7 +8,7 @@ pkgrel=1
 pkgdesc='Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5'
 arch=('x86_64' 'aarch64')
 url='https://github.com/lovebycoma/fcitx5-hangul-semoe'
-license=('LGPL-2.1-or-later' 'CC-BY-SA-4.0')
+license=('MIT' 'CC-BY-SA-4.0')
 depends=('fcitx5' 'gcc-libs' 'glibc')
 makedepends=('cmake' 'extra-cmake-modules' 'git' 'python')
 install=fcitx5-hangul-semoe.install
@@ -45,5 +45,6 @@ check() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install build
-    install -Dm644 "$pkgname/LICENSES/"*.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+    install -Dm644 "$pkgname/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$pkgname/data/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/data-LICENSE"
 }
