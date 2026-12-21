@@ -1,0 +1,160 @@
+# Builds and tests the main branch, which holds the releases. A published
+# release builds nothing: it takes the packages of the passing build of its
+# commit, so release from main once its build has passed. Pull requests are
+# built too (the upstream sync opens them).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Arch, ASan/UBSan)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Install what building needs
+        run: pacman -Syu --noconfirm --needed git cmake extra-cmake-modules fcitx5 python
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake --build build -j"$(nproc)"
+      - name: Unit tests and the fcitx5 integration test
+        run: ctest --test-dir build --output-on-failure
+      - name: Layout data is up to date
+        run: python3 -I tools/nalgaeset2semoe.py third_party/semo-e/semoe-chord.xml --check data/semoe.layout
+
+  deb:
+    name: Package (${{ matrix.name }})
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Debian 13, image: "debian:13", id: debian13 }
+          - { name: Ubuntu 24.04, image: "ubuntu:24.04", id: ubuntu2404 }
+    steps:
+      - name: Install what building needs
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git build-essential debhelper cmake extra-cmake-modules \
+            libfcitx5core-dev fcitx5-modules-dev fcitx5-modules python3
+      - uses: actions/checkout@v5
+      - name: Build the package
+        run: |
+          git config --global --add safe.directory "$PWD"
+          sh packaging/debian/build.sh
+          # One name for every version, so that links to the latest release work.
+          mkdir out
+          cp build/deb/fcitx5-hangul-semoe_*_amd64.deb out/fcitx5-hangul-semoe-${{ matrix.id }}-amd64.deb
+      - name: Install it
+        run: |
+          apt-get install -y --no-install-recommends ./out/fcitx5-hangul-semoe-${{ matrix.id }}-amd64.deb
+          test -f /usr/share/fcitx5/semoe/semoe.layout
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.id }}
+          path: out/*.deb
+
+  rpm:
+    name: Package (Fedora)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    steps:
+      - name: Install what building needs
+        run: dnf install -y git rpm-build cmake gcc-c++ extra-cmake-modules fcitx5-devel python3
+      - uses: actions/checkout@v5
+      - name: Build the package
+        run: |
+          git config --global --add safe.directory "$PWD"
+          sh packaging/fedora/build.sh
+          mkdir out
+          cp build/rpm/RPMS/x86_64/fcitx5-hangul-semoe-*.rpm out/fcitx5-hangul-semoe-fedora-x86_64.rpm
+      - name: Install it
+        run: |
+          dnf install -y out/fcitx5-hangul-semoe-fedora-x86_64.rpm
+          test -f /usr/share/fcitx5/semoe/semoe.layout
+      - uses: actions/upload-artifact@v6
+        with:
+          name: fedora
+          path: out/*.rpm
+
+  arch:
+    name: Package (Arch)
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Install what building needs
+        run: pacman -Syu --noconfirm --needed git cmake extra-cmake-modules fcitx5 python
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Build the package
+        run: |
+          useradd -m builder
+          chown -R builder .
+          su builder -c 'git config --global --add safe.directory "*" && cd packaging/arch && makepkg --nodeps'
+          mkdir out
+          cp packaging/arch/fcitx5-hangul-semoe-[0-9]*-x86_64.pkg.tar.zst out/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst
+      - name: Install it
+        run: |
+          pacman -U --noconfirm out/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst
+          test -f /usr/share/fcitx5/semoe/semoe.layout
+      - uses: actions/upload-artifact@v6
+        with:
+          name: arch
+          path: out/*.pkg.tar.zst
+
+  release:
+    name: Attach packages to the release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Find the build of the release's commit
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/${{ github.repository }}/commits/${{ github.event.release.tag_name }}" --jq .sha)
+          run=$(gh run list --repo "${{ github.repository }}" --workflow build.yml --commit "$sha" \
+            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run" ]; then
+            echo "::error::No passing build of $sha on main. Wait for it to pass, then publish the release again."
+            exit 1
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          path: packages
+          merge-multiple: true
+          run-id: ${{ steps.build.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find packages -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.pkg.tar.zst' \) \
+            -exec gh release upload "${{ github.event.release.tag_name }}" {} --clobber --repo "${{ github.repository }}" \;
