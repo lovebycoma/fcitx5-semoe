@@ -8,7 +8,7 @@ edition = "2021"
 # Ubuntu 24.04 ships rustc 1.75; packages build with the distribution's Rust.
 rust-version = "1.75"
 license = "MIT"
-repository = "https://github.com/lovebycoma/fcitx5-hangul-semoe"
+repository = "https://github.com/lovebycoma/fcitx5-semoe"
 
 [profile.release]
 panic = "unwind"

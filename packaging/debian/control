@@ -1,7 +1,7 @@
-Source: fcitx5-hangul-semoe
+Source: fcitx5-semoe
 Section: utils
 Priority: optional
-Maintainer: fcitx5-hangul-semoe contributors <fcitx5-hangul-semoe@users.noreply.github.com>
+Maintainer: fcitx5-semoe contributors <fcitx5-semoe@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13),
                cargo,
                rustc,
@@ -13,10 +13,10 @@ Build-Depends: debhelper-compat (= 13),
                fcitx5-modules,
                python3
 Standards-Version: 4.7.0
-Homepage: https://github.com/lovebycoma/fcitx5-hangul-semoe
+Homepage: https://github.com/lovebycoma/fcitx5-semoe
 Rules-Requires-Root: no
 
-Package: fcitx5-hangul-semoe
+Package: fcitx5-semoe
 Architecture: amd64 arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}, fcitx5 (>= 5.1)
 Description: Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5

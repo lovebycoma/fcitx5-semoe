@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+ * SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
  * SPDX-License-Identifier: MIT
  *
  * C ABI of the Semoe engine (crates/semoe-fcitx). Strings are UTF-8.

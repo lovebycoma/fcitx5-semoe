@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+# SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
 # SPDX-License-Identifier: MIT
 #
 # Pull the latest Semoe layout from upstream, regenerate data/semoe.layout and

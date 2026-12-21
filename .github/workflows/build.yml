@@ -68,10 +68,10 @@ jobs:
           sh packaging/debian/build.sh
           # One name for every version, so that links to the latest release work.
           mkdir out
-          cp build/deb/fcitx5-hangul-semoe_*_amd64.deb out/fcitx5-hangul-semoe-${{ matrix.id }}-amd64.deb
+          cp build/deb/fcitx5-semoe_*_amd64.deb out/fcitx5-semoe-${{ matrix.id }}-amd64.deb
       - name: Install it
         run: |
-          apt-get install -y --no-install-recommends ./out/fcitx5-hangul-semoe-${{ matrix.id }}-amd64.deb
+          apt-get install -y --no-install-recommends ./out/fcitx5-semoe-${{ matrix.id }}-amd64.deb
           test -f /usr/share/fcitx5/semoe/semoe.layout
       - uses: actions/upload-artifact@v6
         with:
@@ -92,10 +92,10 @@ jobs:
           git config --global --add safe.directory "$PWD"
           sh packaging/fedora/build.sh
           mkdir out
-          cp build/rpm/RPMS/x86_64/fcitx5-hangul-semoe-*.rpm out/fcitx5-hangul-semoe-fedora-x86_64.rpm
+          cp build/rpm/RPMS/x86_64/fcitx5-semoe-*.rpm out/fcitx5-semoe-fedora-x86_64.rpm
       - name: Install it
         run: |
-          dnf install -y out/fcitx5-hangul-semoe-fedora-x86_64.rpm
+          dnf install -y out/fcitx5-semoe-fedora-x86_64.rpm
           test -f /usr/share/fcitx5/semoe/semoe.layout
       - uses: actions/upload-artifact@v6
         with:
@@ -119,10 +119,10 @@ jobs:
           chown -R builder .
           su builder -c 'git config --global --add safe.directory "*" && cd packaging/arch && makepkg --nodeps'
           mkdir out
-          cp packaging/arch/fcitx5-hangul-semoe-[0-9]*-x86_64.pkg.tar.zst out/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst
+          cp packaging/arch/fcitx5-semoe-[0-9]*-x86_64.pkg.tar.zst out/fcitx5-semoe-arch-x86_64.pkg.tar.zst
       - name: Install it
         run: |
-          pacman -U --noconfirm out/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst
+          pacman -U --noconfirm out/fcitx5-semoe-arch-x86_64.pkg.tar.zst
           test -f /usr/share/fcitx5/semoe/semoe.layout
       - uses: actions/upload-artifact@v6
         with:

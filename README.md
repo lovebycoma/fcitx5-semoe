@@ -3,7 +3,7 @@
 
 <div align="center">
 
-# fcitx5-hangul-semoe
+# fcitx5-semoe
 
 fcitx5에서 쓰는 세모이 자판(세벌식 모아치기 e)
 
@@ -39,7 +39,7 @@ fcitx5에서 쓰는 세모이 자판(세벌식 모아치기 e)
 
 한 번에 모아치기는 키를 **뗀 순간**을 알아야 합니다. fcitx5는 보통 키를 뗀 정보를 입력기에 넘겨주지만, 넘겨주지 않는 앱에서는 마지막 키를 누르고 40ms가 지나면 음절을 완성하는 타이머만으로 동작합니다. 모아치기가 이상하게 끊기면 [문제가 생겼을 때](#문제가-생겼을-때)를 보세요.
 
-날개셋과 완전히 똑같지 않을 수 있는 부분도 있습니다. 모아치기 타이머가 언제부터 시간을 재는지(마지막 키를 누른 때부터로 구현했습니다), 기호 약어를 치다가 BackSpace를 누를 때의 동작 같은 것은 날개셋과 나란히 비교해 보지 못했습니다. 다르게 동작하는 것을 찾으면 [Issue](https://github.com/lovebycoma/fcitx5-hangul-semoe/issues)로 알려 주세요.
+날개셋과 완전히 똑같지 않을 수 있는 부분도 있습니다. 모아치기 타이머가 언제부터 시간을 재는지(마지막 키를 누른 때부터로 구현했습니다), 기호 약어를 치다가 BackSpace를 누를 때의 동작 같은 것은 날개셋과 나란히 비교해 보지 못했습니다. 다르게 동작하는 것을 찾으면 [Issue](https://github.com/lovebycoma/fcitx5-semoe/issues)로 알려 주세요.
 
 ## 빠른 시작
 
@@ -49,41 +49,41 @@ fcitx5에서 쓰는 세모이 자판(세벌식 모아치기 e)
 
 ```sh
 # Arch, Artix
-sudo pacman -U https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst
+sudo pacman -U https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-arch-x86_64.pkg.tar.zst
 
 # Debian 13
-curl -fLO https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-debian13-amd64.deb
-sudo apt install ./fcitx5-hangul-semoe-debian13-amd64.deb
+curl -fLO https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-debian13-amd64.deb
+sudo apt install ./fcitx5-semoe-debian13-amd64.deb
 
 # Ubuntu 24.04 이상
-curl -fLO https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-ubuntu2404-amd64.deb
-sudo apt install ./fcitx5-hangul-semoe-ubuntu2404-amd64.deb
+curl -fLO https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-ubuntu2404-amd64.deb
+sudo apt install ./fcitx5-semoe-ubuntu2404-amd64.deb
 
 # Fedora (현재 릴리스)
-sudo dnf install https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-fedora-x86_64.rpm
+sudo dnf install https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-fedora-x86_64.rpm
 ```
 
-파일을 직접 받으려면 아래 링크를 씁니다. 항상 최신 릴리스의 파일이며, 이전 버전은 [릴리스 페이지](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases)에 있습니다.
+파일을 직접 받으려면 아래 링크를 씁니다. 항상 최신 릴리스의 파일이며, 이전 버전은 [릴리스 페이지](https://github.com/lovebycoma/fcitx5-semoe/releases)에 있습니다.
 
 | 시스템 | 파일 |
 | --- | --- |
-| Arch, Artix | [fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst) |
-| Debian 13 | [fcitx5-hangul-semoe-debian13-amd64.deb](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-debian13-amd64.deb) |
-| Ubuntu 24.04 이상 | [fcitx5-hangul-semoe-ubuntu2404-amd64.deb](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-ubuntu2404-amd64.deb) |
-| Fedora (현재 릴리스) | [fcitx5-hangul-semoe-fedora-x86_64.rpm](https://github.com/lovebycoma/fcitx5-hangul-semoe/releases/latest/download/fcitx5-hangul-semoe-fedora-x86_64.rpm) |
+| Arch, Artix | [fcitx5-semoe-arch-x86_64.pkg.tar.zst](https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-arch-x86_64.pkg.tar.zst) |
+| Debian 13 | [fcitx5-semoe-debian13-amd64.deb](https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-debian13-amd64.deb) |
+| Ubuntu 24.04 이상 | [fcitx5-semoe-ubuntu2404-amd64.deb](https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-ubuntu2404-amd64.deb) |
+| Fedora (현재 릴리스) | [fcitx5-semoe-fedora-x86_64.rpm](https://github.com/lovebycoma/fcitx5-semoe/releases/latest/download/fcitx5-semoe-fedora-x86_64.rpm) |
 
 **NixOS:** flake를 inputs에 넣고, 패키지를 fcitx5 애드온에 더합니다. CI에서 빌드는 확인하지만 실제 NixOS 컴퓨터에서는 아직 써 보지 못했습니다.
 
 ```nix
 # flake.nix inputs
-fcitx5-hangul-semoe.url = "github:lovebycoma/fcitx5-hangul-semoe";
+fcitx5-semoe.url = "github:lovebycoma/fcitx5-semoe";
 
 # configuration.nix
 i18n.inputMethod = {
   enable = true;
   type = "fcitx5";
   fcitx5.addons = [
-    inputs.fcitx5-hangul-semoe.packages.${pkgs.system}.default
+    inputs.fcitx5-semoe.packages.${pkgs.system}.default
   ];
 };
 ```
@@ -92,7 +92,7 @@ i18n.inputMethod = {
 
 **켜기:** fcitx5를 재시작한 뒤(`fcitx5 -rd`, 또는 로그아웃 후 다시 로그인) fcitx5 설정(`fcitx5-configtool`)의 입력기 목록에 **한글 (세모이)** 를 추가합니다.
 
-**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. NixOS에서는 `nix flake update fcitx5-hangul-semoe` 후 다시 빌드합니다. 설정은 그대로 남습니다.
+**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. NixOS에서는 `nix flake update fcitx5-semoe` 후 다시 빌드합니다. 설정은 그대로 남습니다.
 
 ## 사용법
 
@@ -124,20 +124,20 @@ fcitx5 설정에서 **한글 (세모이)** 옆의 설정 버튼을 누릅니다.
 | 입력기 목록에 세모이가 없음 | 설치하거나 업데이트한 뒤 fcitx5를 재시작합니다(`fcitx5 -rd`). |
 | 모아치기가 중간에 끊겨 두 글자가 됨 | 글쇠를 누르는 간격이 타이머보다 깁니다. 설정에서 모아치기 타이머를 60~100ms로 늘려 봅니다. |
 | 다음 글자의 자모가 앞 글자에 붙음 | 글쇠를 빨리 이어 치는 경우입니다. 타이머를 조금 줄여 봅니다. |
-| 특정 앱에서만 모아치기가 이상함 | 그 앱이 키를 뗀 정보를 넘겨주지 않는 것일 수 있습니다. 앱 이름과 함께 [Issue](https://github.com/lovebycoma/fcitx5-hangul-semoe/issues)로 알려 주세요. |
+| 특정 앱에서만 모아치기가 이상함 | 그 앱이 키를 뗀 정보를 넘겨주지 않는 것일 수 있습니다. 앱 이름과 함께 [Issue](https://github.com/lovebycoma/fcitx5-semoe/issues)로 알려 주세요. |
 | 숫자 대신 옛한글이나 기호가 나옴 | Scroll Lock(옛한글 모드)이나 Caps Lock이 켜져 있는지 확인합니다. |
 
 ## 제거
 
-`sudo pacman -R fcitx5-hangul-semoe`, `sudo apt remove fcitx5-hangul-semoe`, `sudo dnf remove fcitx5-hangul-semoe` 중 쓰는 시스템의 명령을 실행합니다. NixOS에서는 `fcitx5.addons`와 flake inputs에서 지우고 다시 빌드합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
+`sudo pacman -R fcitx5-semoe`, `sudo apt remove fcitx5-semoe`, `sudo dnf remove fcitx5-semoe` 중 쓰는 시스템의 명령을 실행합니다. NixOS에서는 `fcitx5.addons`와 flake inputs에서 지우고 다시 빌드합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
 
 ## 직접 빌드하기
 
 CMake 3.21 이상, C++20 컴파일러, Rust 1.75 이상(cargo), fcitx5 5.1 이상의 개발 파일, extra-cmake-modules가 필요합니다. 엔진은 Rust로 짜여 있고 외부 크레이트를 쓰지 않아 인터넷 없이 빌드됩니다. Python 3이 있으면 자판 데이터 변환기 테스트도 같이 돕니다.
 
 ```sh
-git clone https://github.com/lovebycoma/fcitx5-hangul-semoe.git
-cd fcitx5-hangul-semoe
+git clone https://github.com/lovebycoma/fcitx5-semoe.git
+cd fcitx5-semoe
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build

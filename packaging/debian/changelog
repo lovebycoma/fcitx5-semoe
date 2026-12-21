@@ -1,6 +1,6 @@
-fcitx5-hangul-semoe (0.1.0) unstable; urgency=medium
+fcitx5-semoe (0.1.0) unstable; urgency=medium
 
   * First release: chord and sequential Semoe input, abbreviations,
     Old Hangul mode, and symbol extension.
 
- -- fcitx5-hangul-semoe contributors <fcitx5-hangul-semoe@users.noreply.github.com>  Mon, 21 Dec 2026 12:00:00 +0000
+ -- fcitx5-semoe contributors <fcitx5-semoe@users.noreply.github.com>  Mon, 21 Dec 2026 12:00:00 +0000

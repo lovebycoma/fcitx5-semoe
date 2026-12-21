@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+// SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
 // SPDX-License-Identifier: MIT
 
 //! The Semoe (세벌식 모아치기 e) keyboard engine, independent of fcitx5.

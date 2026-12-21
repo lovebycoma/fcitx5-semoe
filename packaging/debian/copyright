@@ -1,9 +1,9 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: fcitx5-hangul-semoe
-Source: https://github.com/lovebycoma/fcitx5-hangul-semoe
+Upstream-Name: fcitx5-semoe
+Source: https://github.com/lovebycoma/fcitx5-semoe
 
 Files: *
-Copyright: 2026 fcitx5-hangul-semoe contributors
+Copyright: 2026 fcitx5-semoe contributors
 License: MIT
 
 Files: data/* third_party/semo-e/*

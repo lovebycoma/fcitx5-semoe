@@ -1,5 +1,5 @@
 {
-  description = "fcitx5-hangul-semoe: the Semoe (Sebeolsik Moachigi e) Korean keyboard for fcitx5";
+  description = "fcitx5-semoe: the Semoe (Sebeolsik Moachigi e) Korean keyboard for fcitx5";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

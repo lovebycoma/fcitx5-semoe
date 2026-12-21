@@ -11,7 +11,7 @@
 }:
 
 stdenv.mkDerivation {
-  pname = "fcitx5-hangul-semoe";
+  pname = "fcitx5-semoe";
   version = "0.1.0";
 
   src = lib.cleanSource ../..;
@@ -32,7 +32,7 @@ stdenv.mkDerivation {
 
   meta = {
     description = "Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5";
-    homepage = "https://github.com/lovebycoma/fcitx5-hangul-semoe";
+    homepage = "https://github.com/lovebycoma/fcitx5-semoe";
     license = with lib.licenses; [ mit cc-by-sa-40 ];
     platforms = lib.platforms.linux;
   };

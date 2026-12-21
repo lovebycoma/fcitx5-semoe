@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+// SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
 // SPDX-License-Identifier: MIT
 
 //! C ABI used by the fcitx5 addon; see `include/semoe.h`.

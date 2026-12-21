@@ -4,7 +4,7 @@ Guidance for AI agents and human contributors working in this repository.
 
 ## Project
 
-`fcitx5-hangul-semoe` is a standalone Fcitx 5 input method addon that implements
+`fcitx5-semoe` is a standalone Fcitx 5 input method addon that implements
 the **Semoe** keyboard (세벌식 모아치기 e, "Sebeolsik Moachigi e") designed by
 Sinseiki. Semoe is a three-set (sebeolsik) Hangul layout that can be typed both
 sequentially and as chords (all keys of a syllable pressed at once), with an
@@ -122,10 +122,10 @@ Packages are distributed only through this repository's GitHub releases
 
 | System | File (built by CI) | Packaging |
 | --- | --- | --- |
-| Arch, Artix | `fcitx5-hangul-semoe-arch-x86_64.pkg.tar.zst` | `packaging/arch/PKGBUILD` |
-| Debian 13 | `fcitx5-hangul-semoe-debian13-amd64.deb` | `packaging/debian/` |
-| Ubuntu 24.04+ | `fcitx5-hangul-semoe-ubuntu2404-amd64.deb` | `packaging/debian/` |
-| Fedora | `fcitx5-hangul-semoe-fedora-x86_64.rpm` | `packaging/fedora/` |
+| Arch, Artix | `fcitx5-semoe-arch-x86_64.pkg.tar.zst` | `packaging/arch/PKGBUILD` |
+| Debian 13 | `fcitx5-semoe-debian13-amd64.deb` | `packaging/debian/` |
+| Ubuntu 24.04+ | `fcitx5-semoe-ubuntu2404-amd64.deb` | `packaging/debian/` |
+| Fedora | `fcitx5-semoe-fedora-x86_64.rpm` | `packaging/fedora/` |
 | NixOS | (none: users build the flake) | `flake.nix`, `packaging/nix/` |
 
 All of them build from this checkout (`packaging/source-tree.sh` copies the
@@ -145,7 +145,7 @@ passed (otherwise its run fails; publish it again).
 
 The version lives in `CMakeLists.txt` (`project(... VERSION)`),
 `packaging/arch/PKGBUILD` (`pkgver` and the prefix in `pkgver()`),
-`packaging/debian/changelog`, `packaging/fedora/fcitx5-hangul-semoe.spec`
+`packaging/debian/changelog`, `packaging/fedora/fcitx5-semoe.spec`
 (`Version` and `%changelog`), `packaging/nix/package.nix` (`version`), and
 `Cargo.toml` (`workspace.package.version`). Bump them together in one commit,
 `build: bump version to X.Y.Z`, with a short English changelog entry in the

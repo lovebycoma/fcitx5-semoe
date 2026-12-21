@@ -1,9 +1,9 @@
-Name:           fcitx5-hangul-semoe
+Name:           fcitx5-semoe
 Version:        0.1.0
 Release:        1%{?dist}
 Summary:        Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5
 License:        MIT AND CC-BY-SA-4.0
-URL:            https://github.com/lovebycoma/fcitx5-hangul-semoe
+URL:            https://github.com/lovebycoma/fcitx5-semoe
 Source0:        %{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64 aarch64
 
@@ -44,6 +44,6 @@ sequentially, with about 1,300 abbreviations.
 %{_datadir}/fcitx5/semoe/
 
 %changelog
-* Mon Dec 21 2026 fcitx5-hangul-semoe contributors - 0.1.0-1
+* Mon Dec 21 2026 fcitx5-semoe contributors - 0.1.0-1
 - First release: chord and sequential Semoe input, abbreviations, Old
   Hangul mode, and symbol extension.

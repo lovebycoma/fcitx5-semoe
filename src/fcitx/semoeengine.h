@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+ * SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
  * SPDX-License-Identifier: MIT
  */
-#ifndef FCITX5_HANGUL_SEMOE_SEMOEENGINE_H
-#define FCITX5_HANGUL_SEMOE_SEMOEENGINE_H
+#ifndef FCITX5_SEMOE_SEMOEENGINE_H
+#define FCITX5_SEMOE_SEMOEENGINE_H
 
 #include "semoe.h"
 
@@ -94,7 +94,7 @@ private:
 class SemoeEngineFactory : public AddonFactory {
 public:
     AddonInstance *create(AddonManager *manager) override {
-        registerDomain("fcitx5-hangul-semoe", FCITX_INSTALL_LOCALEDIR);
+        registerDomain("fcitx5-semoe", FCITX_INSTALL_LOCALEDIR);
         return new SemoeEngine(manager->instance());
     }
 };

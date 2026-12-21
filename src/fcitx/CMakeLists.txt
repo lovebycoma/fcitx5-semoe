@@ -7,7 +7,7 @@ include("${FCITX_INSTALL_CMAKECONFIG_DIR}/Fcitx5Utils/Fcitx5CompilerSettings.cma
 
 add_fcitx5_addon(semoe semoeengine.cpp)
 target_link_libraries(semoe PRIVATE Fcitx5::Core Fcitx5::Config semoe-core)
-target_compile_definitions(semoe PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-hangul-semoe")
+target_compile_definitions(semoe PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-semoe")
 fcitx5_add_i18n_definition(TARGETS semoe)
 install(TARGETS semoe DESTINATION "${CMAKE_INSTALL_LIBDIR}/fcitx5")
 

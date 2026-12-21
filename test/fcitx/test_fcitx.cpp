@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2026 fcitx5-hangul-semoe contributors
+ * SPDX-FileCopyrightText: 2026 fcitx5-semoe contributors
  * SPDX-License-Identifier: MIT
  *
  * Drives the real addon through Fcitx's test frontend, including key
