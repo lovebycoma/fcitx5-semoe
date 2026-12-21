@@ -1,37 +1,33 @@
 # fcitx5-hangul-semoe
 
-[한국어](README.ko.md)
+[신세기](https://github.com/Sinseiki/Semo-e_keyboard) 님의
+**세모이 자판**(세벌식 모아치기 e)을 위한 [Fcitx 5](https://fcitx-im.org) 입력기입니다.
 
-A [Fcitx 5](https://fcitx-im.org) input method for the **Semoe** keyboard
-(세벌식 모아치기 e, "Sebeolsik Moachigi e") by
-[Sinseiki](https://github.com/Sinseiki/Semo-e_keyboard).
+세모이는 일반 키보드에서 속기처럼 입력할 수 있도록 설계된 세벌식 한글 자판입니다.
 
-Semoe is a three-set Hangul layout designed for stenography-like typing on an
-ordinary keyboard:
+- **한 번에 모아치기**: 한 음절의 글쇠를 순서와 상관없이 한꺼번에 누릅니다.
+  글쇠를 모두 떼면 음절이 완성됩니다.
+- **이어치기 & 중종성 모아치기**: 글쇠를 하나씩 치되, 중성과 종성은 순서와
+  상관없이 입력할 수 있습니다.
+- **약어**: 약 1,300개의 약어로 한 번의 입력을 낱말로 펼칩니다.
+  (예: 초성 ㄱ + 종성 ㄱ → 국가)
 
-- **Chord input** (한 번에 모아치기): press all keys of a syllable at once, in
-  any order. The syllable is finished when the keys are released.
-- **Sequential input** (이어치기 & 중종성 모아치기): type key by key; the medial
-  and final can be entered in any order.
-- **Abbreviations**: about 1,300 shorthand entries that expand a single chord
-  into a word (for example initial ㄱ + final ㄱ → 국가).
+> **상태:** 개발 초기 단계입니다. 아직 사용할 수 없습니다. [TODO.md](TODO.md)를 참고하세요.
 
-> **Status:** early development. Nothing is usable yet. See [TODO.md](TODO.md).
-
-## Install
+## 설치
 
 ### Arch Linux
 
-A `PKGBUILD` will be provided in `packaging/arch/` and on the AUR.
+`packaging/arch/`와 AUR에 `PKGBUILD`를 제공할 예정입니다.
 
-### Other distributions
+### 다른 배포판
 
-Debian, Ubuntu, Fedora and FreeBSD packages are planned.
+Debian, Ubuntu, Fedora, FreeBSD 패키지도 계획하고 있습니다.
 
-### From source
+### 소스에서 빌드
 
-Requirements: CMake ≥ 3.21, a C++20 compiler, Fcitx 5 development files,
-extra-cmake-modules, gettext, Python 3 (only to regenerate layout data).
+필요한 것: CMake 3.21 이상, C++20 컴파일러, Fcitx 5 개발 파일,
+extra-cmake-modules, gettext, Python 3(자판 데이터를 다시 만들 때만).
 
 ```sh
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
@@ -40,18 +36,19 @@ ctest --test-dir build
 sudo cmake --install build
 ```
 
-Then restart Fcitx 5 and add **Hangul (Semoe)** in the Fcitx 5 configuration.
+Fcitx 5를 다시 시작한 뒤 Fcitx 5 설정에서 **Hangul (Semoe)** 를 추가하세요.
 
-## Development
+## 개발
 
-See [AGENTS.md](AGENTS.md) for conventions and [docs/DESIGN.md](docs/DESIGN.md)
-for the architecture.
+작업 규칙은 [AGENTS.md](AGENTS.md), 구조는 [docs/DESIGN.md](docs/DESIGN.md),
+데이터 형식은 [docs/DATA_FORMAT.md](docs/DATA_FORMAT.md)를 참고하세요.
+개발 문서는 영어로 작성합니다.
 
-## License
+## 라이선스
 
-- Code: [LGPL-2.1-or-later](LICENSES/LGPL-2.1-or-later.txt)
-- Layout data (`data/`, `third_party/semo-e/`):
-  [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), derived from the Semoe keyboard
-  by Sinseiki (ssgi.kr).
+- 코드: [LGPL-2.1-or-later](LICENSES/LGPL-2.1-or-later.txt)
+- 자판 데이터(`data/`, `third_party/semo-e/`):
+  [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). 신세기 님의 세모이 자판에서
+  가져왔습니다(ssgi.kr).
 
-This project is not affiliated with the Semoe author, Fcitx, or libhangul.
+이 프로젝트는 세모이 자판 제작자, Fcitx, libhangul과 공식적인 관련이 없습니다.

@@ -6,7 +6,7 @@ same commit that changes the state of a task.
 ## 0. Project setup
 
 - [x] AGENTS.md, design notes, TODO list
-- [x] README.md (English) and README.ko.md (Korean)
+- [x] README.md (Korean)
 - [x] Licenses (LGPL-2.1-or-later for code, CC BY-SA 4.0 for data)
 - [x] Pin upstream Semoe XML in `third_party/semo-e/`
 - [x] `.clang-format`, `.gitignore`
@@ -61,6 +61,9 @@ same commit that changes the state of a task.
 - [ ] Fedora (spec file, COPR)
 - [ ] FreeBSD port
 - [ ] CI (build + tests on Arch; later matrix for other distros)
+- [ ] Upstream sync workflow: scheduled GitHub Action that pulls the latest
+      Semo-e_keyboard, regenerates `data/semoe.layout`, runs tests, and opens
+      a pull request when the data changed
 
 ## 5. Later / nice to have
 

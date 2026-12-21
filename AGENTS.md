@@ -27,8 +27,8 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the architecture and
 
 - All code, comments, commit messages, issues, and documentation are written in
   **English**.
-- The single exception is [README.ko.md](README.ko.md), which is written in
-  **Korean** and must be kept in sync with [README.md](README.md).
+- The single exception is [README.md](README.md), which is written in
+  **Korean** (the user-facing project page). There is no English README.
 - Conversation with the maintainer happens in Korean.
 - Hangul inside code is allowed only as data (test fixtures, layout data,
   comments showing the jamo a code point represents).
