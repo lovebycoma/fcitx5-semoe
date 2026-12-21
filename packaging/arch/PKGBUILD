@@ -1,0 +1,44 @@
+# Maintainer: fcitx5-hangul-semoe contributors
+#
+# Development PKGBUILD: builds the committed HEAD of this checkout by default.
+# Set SEMOE_SOURCE to another git URL (e.g. the public repository) to build
+# from there instead. The AUR package will use a fixed URL.
+
+pkgname=fcitx5-hangul-semoe-git
+_name=fcitx5-hangul-semoe
+pkgver=0.1.0.r9.ge7b778f
+pkgrel=1
+pkgdesc='Semoe (Sebeolsik Moachigi e) Korean chord keyboard for Fcitx 5'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Sinseiki/Semo-e_keyboard'
+license=('LGPL-2.1-or-later' 'CC-BY-SA-4.0')
+depends=('fcitx5' 'gcc-libs' 'glibc')
+makedepends=('cmake' 'extra-cmake-modules' 'git' 'python')
+provides=("$_name")
+conflicts=("$_name")
+source=("$_name::git+${SEMOE_SOURCE:-file://$startdir/../..}")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_name"
+  printf '0.1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cmake -B build -S "$_name" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -Wno-dev
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$_name/LICENSES/"*.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 "$_name/README.md" -t "$pkgdir/usr/share/doc/$pkgname/"
+}
