@@ -1,5 +1,5 @@
 > [!WARNING]
-> 본 프로젝트는 개인이 만든 바이브 코딩 프로젝트입니다. 업데이트가 중단될 위험이 있습니다. [후원](https://litt.ly/itsinhachae)을 해주시면 프로젝트 유지 및 발전에 큰 힘이 됩니다.
+> 본 프로젝트는 개인이 만든 바이브 코딩 프로젝트입니다.
 
 <div align="center">
 
@@ -29,6 +29,7 @@ fcitx5에서 쓰는 세모이 자판(세벌식 모아치기 e)
 - [문제가 생겼을 때](#문제가-생겼을-때)
 - [제거](#제거)
 - [직접 빌드하기](#직접-빌드하기)
+- [감사의 말](#감사의-말)
 - [라이선스](#라이선스)
 
 ## 미리 알아 둘 것
@@ -148,8 +149,15 @@ sudo cmake --install build
 
 구조는 [AGENTS.md](AGENTS.md)와 [docs/DESIGN.md](docs/DESIGN.md), 할 일은 [TODO.md](TODO.md)에 있습니다.
 
+## 감사의 말
+
+멋진 세모이 자판을 만들고 자판 데이터를 누구나 쓸 수 있게 공개해 주신 신세기 님([ssgi.kr](https://ssgi.kr))께 깊이 감사드립니다. 이 입력기는 그 자판을 리눅스로 옮긴 것입니다.
+
+구조를 잡을 때 참고한 [fcitx5-hangul](https://github.com/fcitx/fcitx5-hangul)과 [3beol의 libhangul](https://gitlab.com/3beol/libhangul), 자판 데이터를 맞춰 볼 때 쓴 [openwnn-korean](https://github.com/Sinseiki/openwnn-korean)을 만들고 가꿔 오신 분들께도 감사드립니다.
+
 ## 라이선스
 
-코드는 [MIT](LICENSE)입니다. 자판 데이터(`data/`, `third_party/semo-e/`)는 신세기 님의 세모이 자판(ssgi.kr)에서 가져온 것으로 CC BY-SA 4.0을 따릅니다. 자세한 내용은 [data/LICENSE](data/LICENSE)에 있습니다.
+- **코드:** [MIT](LICENSE)
+- **자판 데이터**(`data/`, `third_party/semo-e/`): 신세기 님의 [세모이 자판](https://github.com/Sinseiki/Semo-e_keyboard)(ssgi.kr)에서 가져온 것으로 [CC BY-SA 4.0](data/LICENSE)을 따릅니다. `data/semoe.layout`은 원본을 이 입력기의 형식으로 변환한 파일입니다.
 
 이 프로젝트는 세모이 자판 제작자, fcitx, libhangul과 공식적인 관련이 없습니다.
