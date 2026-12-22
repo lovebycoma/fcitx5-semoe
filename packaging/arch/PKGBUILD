@@ -1,17 +1,17 @@
-# Maintainer: fcitx5-hangul-semoe contributors
+# Maintainer: fcitx5-semoe contributors
 # Builds from the repository this file lives in. Run `makepkg -si` here.
 # `SEMOE_WORKTREE=1 makepkg -si` builds the working tree as it is, uncommitted
 # changes included.
-pkgname=fcitx5-hangul-semoe
+pkgname=fcitx5-semoe
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5'
 arch=('x86_64' 'aarch64')
-url='https://github.com/lovebycoma/fcitx5-hangul-semoe'
+url='https://github.com/lovebycoma/fcitx5-semoe'
 license=('MIT' 'CC-BY-SA-4.0')
 depends=('fcitx5' 'gcc-libs' 'glibc')
 makedepends=('cmake' 'extra-cmake-modules' 'git' 'python' 'rust')
-install=fcitx5-hangul-semoe.install
+install=fcitx5-semoe.install
 source=("$pkgname::git+file://${startdir%/packaging/arch}")
 sha256sums=('SKIP')
 
