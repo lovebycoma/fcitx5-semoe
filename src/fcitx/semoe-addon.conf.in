@@ -1,6 +1,6 @@
 [Addon]
-Name=Hangul (Semoe)
-Name[ko]=한글 (세모이)
+Name=Hangul - Semoe
+Name[ko]=한글 - 세모이
 Comment=Semoe (Sebeolsik Moachigi e) Korean keyboard
 Comment[ko]=세모이(세벌식 모아치기 e) 한글 자판
 Category=InputMethod
