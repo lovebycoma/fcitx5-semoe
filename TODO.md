@@ -41,7 +41,7 @@ same commit that changes the state of a task.
 - [x] Optional chord alias: `/` as a second vowel shift (not in upstream)
 - [x] Unit tests for each of the above, including spec examples
 - [x] Port the core from C++ to Rust behind a C ABI, built by CMake via cargo
-- [ ] Check the 1.75 minimum Rust version in CI (Ubuntu 24.04 package build)
+- [x] Check the 1.75 minimum Rust version in CI (Ubuntu 24.04 package build)
 - [ ] Verify chord timer semantics against Nalgaeset on Windows (from last
       press vs. from first press) and tune the default
 - [ ] Symbol-compose behaviour on Backspace and on unknown follow-up keys:
@@ -72,13 +72,12 @@ Distribution is through this repository's GitHub releases only (no AUR).
 - [x] Fedora packaging (`packaging/fedora/`)
 - [x] CI: tests (ASan/UBSan) and every package built and installed in a clean
       container; a published release attaches the packages of its commit
-- [ ] First CI run on GitHub: verify the Debian, Ubuntu and Fedora builds
-      (only Arch was built locally)
+- [x] First CI run on GitHub: verify the Debian, Ubuntu and Fedora builds
 - [ ] First release (v0.1.0) once the repository is public
 - [x] FreeBSD and OpenBSD: per-user `install.sh`, built and tested in a VM
       in CI
-- [ ] First CI run of the FreeBSD and OpenBSD jobs; try the addon on a real
-      BSD desktop (key release events in particular)
+- [ ] Try the addon on a real FreeBSD or OpenBSD desktop (key release events
+      in particular); CI only builds, tests and installs it in a VM
 - [x] Nix flake (`flake.nix`, `packaging/nix/package.nix`, built in CI)
 - [ ] Try the Nix package on a NixOS machine
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest
