@@ -3,7 +3,7 @@
 # `SEMOE_WORKTREE=1 makepkg -si` builds the working tree as it is, uncommitted
 # changes included.
 pkgname=fcitx5-semoe
-pkgver=0.1.0
+pkgver=0.1.0.r26.3056a15
 pkgrel=1
 pkgdesc='Semoe (Sebeolsik Moachigi e) Korean chord keyboard for fcitx5'
 arch=('x86_64' 'aarch64')

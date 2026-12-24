@@ -35,6 +35,7 @@ SemoeOptions toOptions(const SemoeConfig &config) {
                         : SEMOE_STYLE_SEQUENTIAL;
     options.chord_timeout_ms = static_cast<uint32_t>(*config.chordTimeout);
     options.abbreviations = *config.abbreviations;
+    options.chord_aliases = *config.slashVowelShift;
     return options;
 }
 

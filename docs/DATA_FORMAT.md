@@ -44,6 +44,19 @@ typed, i.e. already shifted) and per state:
 | action | `cho`, `jung`, `jong` (arg = unit), `char` (arg = code point to insert), `stage` (arg = new stage), `none` (key does nothing) |
 | next_stage | stage to keep after this key; `-` means fall back to `0` |
 
+## `[chord-alias]`
+
+```
+<key>	<target>
+```
+
+An extension of this project, not derived from the upstream XML (the
+converter adds it from its `CHORD_ALIASES`). When the user enables chord
+aliases, `key` pressed in a chord together with jamo keys acts as `target`
+(here `/` as the vowel shift `.`); pressed alone it keeps its own action.
+The alias applies only in states where `key` is a `char` and `target` is a
+jamo.
+
 ## `[combine]`
 
 ```

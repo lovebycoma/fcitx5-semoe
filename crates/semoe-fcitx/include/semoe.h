@@ -36,6 +36,7 @@ typedef struct {
     uint32_t style;
     uint32_t chord_timeout_ms;
     bool abbreviations;
+    bool chord_aliases; /* chord style: "/" doubles as the vowel shift */
 } SemoeOptions;
 
 typedef struct {

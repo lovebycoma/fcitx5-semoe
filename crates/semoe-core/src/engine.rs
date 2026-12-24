@@ -24,11 +24,20 @@ pub struct Options {
     /// even if keys are still held (upstream default 40 ms).
     pub chord_timeout_ms: u32,
     pub abbreviations: bool,
+    /// Chord mode: a key listed in the layout's `[chord-alias]` section acts
+    /// as its target key when pressed together with other jamo keys, and as
+    /// itself when pressed alone. Not part of upstream Semoe.
+    pub chord_aliases: bool,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Options { style: InputStyle::Chord, chord_timeout_ms: 40, abbreviations: true }
+        Options {
+            style: InputStyle::Chord,
+            chord_timeout_ms: 40,
+            abbreviations: true,
+            chord_aliases: false,
+        }
     }
 }
 
@@ -81,6 +90,14 @@ impl Syllable {
     }
 }
 
+/// A chord-alias key that opened a chord: it becomes `unit` if a jamo key
+/// joins the chord, and types `ch` otherwise.
+#[derive(Clone, Copy, Debug)]
+struct PendingAlias {
+    ch: char,
+    unit: Unit,
+}
+
 pub struct Engine {
     layout: Arc<Layout>,
     options: Options,
@@ -100,6 +117,7 @@ pub struct Engine {
     /// Held keys whose press was consumed.
     held_keys: HashSet<u32>,
     space_pending: bool,
+    pending_alias: Option<PendingAlias>,
     deadline: Option<u64>,
 }
 
@@ -117,6 +135,7 @@ impl Engine {
             chord_keys: HashSet::new(),
             held_keys: HashSet::new(),
             space_pending: false,
+            pending_alias: None,
             deadline: None,
         }
     }
@@ -184,6 +203,13 @@ impl Engine {
 
     fn finish_chord(&mut self, out: &mut Outcome) {
         self.finish_syllable(out);
+        if let Some(alias) = self.pending_alias.take() {
+            // Nothing joined the alias key: it types its own character.
+            self.feed_symbol(alias.ch, out);
+            if self.space_pending {
+                self.finish_symbol(out);
+            }
+        }
         if self.space_pending {
             out.commit.push(' ');
             self.space_pending = false;
@@ -224,6 +250,29 @@ impl Engine {
             return;
         }
         out.commit.push(ch);
+    }
+
+    /// Whether `unit` would join the current syllable instead of ending it.
+    fn fits(&self, unit: Unit) -> bool {
+        let slot = match unit.slot {
+            Slot::Cho => self.current.cho,
+            Slot::Jung => self.current.jung,
+            Slot::Jong => self.current.jong,
+        };
+        slot == 0 || self.layout.combine(unit.slot, slot, unit.code).is_some()
+    }
+
+    /// The unit `ch` stands in for inside a chord, if it is a chord alias
+    /// whose target is a jamo key in the current state.
+    fn alias_unit(&self, ch: char, caps_lock: bool) -> Option<Unit> {
+        if self.options.style != InputStyle::Chord || !self.options.chord_aliases {
+            return None;
+        }
+        let target = self.layout.chord_alias(ch)?;
+        match self.layout.key_action(target, self.stage, caps_lock, self.old_hangul)?.action {
+            Action::Unit(unit) => Some(unit),
+            _ => None,
+        }
     }
 
     fn add_unit(&mut self, unit: Unit, out: &mut Outcome) {
@@ -280,7 +329,9 @@ impl Engine {
             KeyKind::Backspace => {
                 self.stage = STAGE_NORMAL;
                 let mut out = Outcome::default();
-                if !self.current.is_empty() {
+                if self.pending_alias.take().is_some() {
+                    out.consumed = true;
+                } else if !self.current.is_empty() {
                     self.current = self.history.pop().unwrap_or_default();
                     out.consumed = true;
                 } else if self.symbol_state != 0 {
@@ -314,6 +365,11 @@ impl Engine {
             return self.flush();
         };
 
+        let alias = match action.action {
+            Action::Char(_) => self.alias_unit(ch, event.caps_lock),
+            _ => None,
+        };
+
         let mut out = Outcome { consumed: true, ..Outcome::default() };
         if chord {
             self.held_keys.insert(event.code);
@@ -328,11 +384,31 @@ impl Engine {
                 self.stage = stage;
             }
             Action::Char(c) => {
-                self.end_syllable(&mut out);
-                self.feed_symbol(c, &mut out);
+                let joined = match alias {
+                    // The alias key opens a chord: wait for what joins it.
+                    Some(unit) if self.current.is_empty() && self.pending_alias.is_none() => {
+                        self.pending_alias = Some(PendingAlias { ch: c, unit });
+                        true
+                    }
+                    Some(unit) if !self.current.is_empty() && self.fits(unit) => {
+                        self.add_unit(unit, &mut out);
+                        true
+                    }
+                    _ => false,
+                };
+                if joined {
+                    self.chord_keys.insert(event.code);
+                    self.deadline = Some(event.time_ms + u64::from(self.options.chord_timeout_ms));
+                } else {
+                    self.end_syllable(&mut out);
+                    self.feed_symbol(c, &mut out);
+                }
             }
             Action::Unit(unit) => {
                 self.finish_symbol(&mut out);
+                if let Some(alias) = self.pending_alias.take() {
+                    self.add_unit(alias.unit, &mut out);
+                }
                 self.add_unit(unit, &mut out);
                 if chord {
                     self.chord_keys.insert(event.code);
@@ -376,6 +452,7 @@ impl Engine {
         self.symbol_state = 0;
         self.chord_keys.clear();
         self.space_pending = false;
+        self.pending_alias = None;
         self.deadline = None;
         self.stage = STAGE_NORMAL;
     }

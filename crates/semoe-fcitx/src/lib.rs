@@ -26,6 +26,7 @@ pub struct SemoeOptions {
     pub style: u32,
     pub chord_timeout_ms: u32,
     pub abbreviations: bool,
+    pub chord_aliases: bool,
 }
 
 #[repr(C)]
@@ -65,6 +66,7 @@ fn options(o: SemoeOptions) -> Options {
         style: if o.style == STYLE_SEQUENTIAL { InputStyle::Sequential } else { InputStyle::Chord },
         chord_timeout_ms: o.chord_timeout_ms,
         abbreviations: o.abbreviations,
+        chord_aliases: o.chord_aliases,
     }
 }
 
@@ -288,7 +290,12 @@ mod tests {
                     .unwrap();
             let layout = semoe_layout_load(path.as_ptr(), ptr::null_mut());
             assert!(!layout.is_null());
-            let opts = SemoeOptions { style: 0, chord_timeout_ms: 40, abbreviations: true };
+            let opts = SemoeOptions {
+                style: 0,
+                chord_timeout_ms: 40,
+                abbreviations: true,
+                chord_aliases: false,
+            };
             let engine = semoe_engine_new(layout, opts);
             semoe_layout_free(layout); // the engine keeps its own reference
 

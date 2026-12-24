@@ -1893,6 +1893,10 @@ U+007E	103	0	1	char	U+223D	-
 U+007E	103	1	0	char	U+223D	-
 U+007E	103	1	1	char	U+223D	-
 
+[chord-alias]
+# key	target
+U+002F	U+002E
+
 [combine]
 # slot	a	b	result
 cho	U+1100	U+1100	U+1101

@@ -54,6 +54,7 @@ pub struct Layout {
     keys: HashMap<(char, i32, bool, bool), KeyAction>,
     combine: HashMap<(Slot, u32, u32), u32>,
     virtual_display: HashMap<u32, u32>,
+    chord_aliases: HashMap<char, char>,
     abbrevs: HashMap<Vec<u32>, String>,
     symbol_states: HashMap<(i32, u32), SymbolTransition>,
     symbol_results: HashMap<(i32, u32), String>,
@@ -215,6 +216,15 @@ impl Layout {
                     };
                     layout.combine.insert((slot, a, b), to);
                 }
+                "chord-alias" => {
+                    if f.len() != 2 {
+                        return fail("malformed chord alias");
+                    }
+                    let (Some(key), Some(target)) = (parse_char(f[0]), parse_char(f[1])) else {
+                        return fail("malformed chord alias");
+                    };
+                    layout.chord_aliases.insert(key, target);
+                }
                 "abbrev" => {
                     if f.len() != 2 {
                         return fail("malformed abbreviation");
@@ -285,6 +295,12 @@ impl Layout {
         self.virtual_display.get(&code).copied().unwrap_or(code)
     }
 
+    /// The key that `key` may stand in for inside a chord (an opt-in
+    /// extension of this project, see docs/DATA_FORMAT.md).
+    pub fn chord_alias(&self, key: char) -> Option<char> {
+        self.chord_aliases.get(&key).copied()
+    }
+
     /// Abbreviation of a syllable `cho (jung | U+1160) [jong]`.
     pub fn abbreviation(&self, syllable: &[u32]) -> Option<&str> {
         self.abbrevs.get(syllable).map(String::as_str)
@@ -325,6 +341,8 @@ mod tests {
         assert_eq!(layout.display(500), 0x1169);
         let j = layout.key_action('J', 0, false, false).unwrap();
         assert_eq!(j.action, Action::Stage(STAGE_ARMED));
+        assert_eq!(layout.chord_alias('/'), Some('.'));
+        assert_eq!(layout.chord_alias('.'), None);
     }
 
     #[test]

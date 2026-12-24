@@ -28,6 +28,11 @@ STAGES = (0, 100, 101, 102, 103)
 
 VIRTUAL_UNIT_BASE = 500
 
+# Keys that may stand in for another key inside a chord (docs/DATA_FORMAT.md).
+# Not part of upstream Semoe: "/" as a second vowel shift lets the little
+# finger take it when the ring finger is busy on "o" (ㅂ) or "l" (ㅈ).
+CHORD_ALIASES = (("/", "."),)
+
 # ---------------------------------------------------------------------------
 # Nalgaeset unit names
 # ---------------------------------------------------------------------------
@@ -346,6 +351,7 @@ class Layout:
     symbol_states: list[tuple[int, int, int, str]]
     symbol_results: list[tuple[int, int, str]]
     candidates: list[tuple[str, list[str]]]
+    chord_aliases: list[tuple[str, str]]
 
 
 def convert(root: ET.Element) -> Layout:
@@ -397,7 +403,22 @@ def convert(root: ET.Element) -> Layout:
         for uc in convert_helper.iter("UserCandi"):
             candidates.append((uc.get("key"), [c.get("data") for c in uc.iter("Candidate")]))
 
-    return Layout(name, virtual, keys, combos, abbrevs, symbol_states, symbol_results, candidates)
+    normal = {k[0]: k[4] for k in keys if k[1:4] == (0, 0, 0)}
+    for alias, target in CHORD_ALIASES:
+        if normal.get(alias) != "char" or normal.get(target) not in SLOTS:
+            raise ValueError(f"chord alias {alias!r} -> {target!r} no longer fits the layout")
+
+    return Layout(
+        name,
+        virtual,
+        keys,
+        combos,
+        abbrevs,
+        symbol_states,
+        symbol_results,
+        candidates,
+        list(CHORD_ALIASES),
+    )
 
 
 def _key_action(value, virtual: dict[str, Unit]) -> tuple[str, str]:
@@ -445,6 +466,12 @@ def render(layout: Layout, source: str) -> str:
     for ch, stage, caps, scroll, action, arg, nxt in layout.keys:
         nxt_s = "-" if nxt is None else str(nxt)
         w(f"U+{ord(ch):04X}\t{stage}\t{caps}\t{scroll}\t{action}\t{arg}\t{nxt_s}")
+
+    w("")
+    w("[chord-alias]")
+    w("# key\ttarget")
+    for alias, target in layout.chord_aliases:
+        w(f"U+{ord(alias):04X}\tU+{ord(target):04X}")
 
     w("")
     w("[combine]")

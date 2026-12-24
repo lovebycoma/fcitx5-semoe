@@ -40,6 +40,9 @@ FCITX_CONFIGURATION(
                                            _("Chord timeout (ms)"), 40,
                                            IntConstrain(10, 300)};
     Option<bool> abbreviations{this, "Abbreviations", _("Abbreviations"), true};
+    Option<bool> slashVowelShift{
+        this, "SlashVowelShift",
+        _("Use / as a second vowel shift in chords (chord style only)"), false};
     KeyListOption oldHangulToggleKey{
         this,
         "OldHangulToggleKey",

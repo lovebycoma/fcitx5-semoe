@@ -87,6 +87,14 @@ only (e.g. `ᅱ + V500`), so the engine tries both orders.
 - Vowel shift (`.` key) produces virtual unit 500. It shows as ㅗ when alone,
   and has its own combination rules, so that `. + g = ㅑ` while `v + g` does
   not combine (spec section 1).
+- Optional second vowel shift (`/` key, `[chord-alias]`, off by default,
+  chord mode only). Not in upstream: `.` shares the ring finger with `o` (ㅂ)
+  and `l` (ㅈ), so syllables such as 표, 죠, 뺨 need an awkward fingering; with
+  the option the little finger can take the shift on `/`. The key joins an
+  open chord as the shift if the medial can take it; if it opens a chord, it
+  waits for the chord to end and types `/` when no jamo key joined. A `/`
+  pressed within the chord timeout of a still-held syllable therefore joins
+  that syllable ("가" + `/` → "과").
 - Final shift (`;` key) produces final ㅆ. Combined with another final it
   produces the shifted final (e.g. ㅆ + ㄹ = ㅈ).
 
@@ -157,7 +165,8 @@ Modelled on fcitx5-hangul's `engine.cpp`:
 - Must receive key **release** events (Fcitx delivers them to the engine;
   releases of keys the engine did not consume are passed through).
 - Config: input style (chord / sequential), chord timer (20-100 ms, default 40),
-  abbreviations on/off, Old Hangul toggle hotkey, Caps Lock behaviour.
+  abbreviations on/off, `/` as a second vowel shift, Old Hangul toggle hotkey,
+  Caps Lock behaviour.
 - Commit on reset/focus-out, like fcitx5-hangul.
 
 ## Open questions

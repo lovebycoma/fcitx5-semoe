@@ -38,6 +38,7 @@ same commit that changes the state of a task.
 - [x] Caps Lock upper-row symbols
 - [x] Old Hangul mode (number row jamo, abbreviations off)
 - [x] Symbol extension (Shift+J, then Shift+K/L/; for stages 1-3)
+- [x] Optional chord alias: `/` as a second vowel shift (not in upstream)
 - [x] Unit tests for each of the above, including spec examples
 - [x] Port the core from C++ to Rust behind a C ABI, built by CMake via cargo
 - [ ] Check the 1.75 minimum Rust version in CI (Ubuntu 24.04 package build)

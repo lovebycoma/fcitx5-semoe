@@ -329,3 +329,106 @@ fn other_key_flushes() {
     assert!(!outcome.consumed);
     assert_eq!(d.out, "가");
 }
+
+fn aliased() -> Driver {
+    Driver::with(Options { chord_aliases: true, ..Options::default() })
+}
+
+#[test]
+fn chord_alias_joins_a_chord() {
+    // "/" stands in for the vowel shift "." when pressed with jamo keys.
+    let mut d = aliased();
+    d.chord("ojg/z"); // ㅂ + ㅇ = ㅃ, ㅡ + shift = ㅑ, ㅁ
+    assert_eq!(d.out, "뺨");
+
+    let mut first = aliased();
+    first.chord("/gk"); // the alias key may come first
+    assert_eq!(first.out, "갸");
+
+    let mut o = aliased();
+    o.chord("k/"); // like "k.": the vowel shift alone shows ㅗ
+    assert_eq!(o.out, "고");
+}
+
+#[test]
+fn chord_alias_alone_types_itself() {
+    let mut d = aliased();
+    assert!(d.press('/').consumed);
+    assert_eq!(d.preedit(), "");
+    d.release('/');
+    assert_eq!(d.out, "/");
+
+    // Held: typed when the chord timer expires.
+    let mut held = aliased();
+    held.press('/');
+    held.advance(40);
+    assert_eq!(held.out, "/");
+    assert!(held.release('/').consumed);
+    assert_eq!(held.out, "/");
+
+    // After a finished syllable it is a character again.
+    let mut after = aliased();
+    after.chord("kf");
+    after.type_keys("/");
+    after.chord("kf");
+    assert_eq!(after.out, "가/가");
+
+    // It does not swallow a medial that cannot combine with the shift.
+    let mut full = aliased();
+    full.chord("k.g/"); // ㅑ + shift has no rule
+    assert_eq!(full.out, "갸/");
+}
+
+#[test]
+fn chord_alias_with_other_keys() {
+    let mut space = aliased();
+    space.press('/');
+    space.advance(5);
+    assert!(space.space(false).consumed);
+    space.release('/');
+    space.space(true);
+    assert_eq!(space.out, "/ ");
+
+    let mut bs = aliased();
+    bs.press('/');
+    assert!(bs.backspace().consumed);
+    bs.release('/');
+    assert_eq!(bs.out, "");
+
+    let mut ch = aliased();
+    ch.press('/');
+    ch.advance(5);
+    ch.press('1');
+    ch.release('/');
+    ch.release('1');
+    assert_eq!(ch.out, "/1");
+
+    let mut other = aliased();
+    other.press('/');
+    other.send(KeyKind::Other, 0xFF0D, false);
+    assert_eq!(other.out, "/");
+}
+
+#[test]
+fn chord_alias_is_opt_in_and_chord_only() {
+    let mut off = Driver::new();
+    off.chord("kg/");
+    assert_eq!(off.out, "그/");
+
+    let mut seq = Driver::with(Options {
+        style: InputStyle::Sequential,
+        chord_aliases: true,
+        ..Options::default()
+    });
+    seq.type_keys("kg/");
+    seq.flush();
+    assert_eq!(seq.out, "그/");
+
+    // Caps Lock: "." is not a jamo key there, so "/" is not an alias either.
+    let mut caps = aliased();
+    caps.caps = true;
+    let before = caps.out.clone();
+    caps.type_keys("/");
+    caps.flush();
+    assert_ne!(caps.out, before);
+}
