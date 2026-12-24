@@ -13,6 +13,8 @@ BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  extra-cmake-modules
 BuildRequires:  fcitx5-devel >= 5.1
+# The integration test loads fcitx5's test frontend addon.
+BuildRequires:  fcitx5
 BuildRequires:  python3
 Requires:       fcitx5 >= 5.1
 

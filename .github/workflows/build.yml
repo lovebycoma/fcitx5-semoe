@@ -85,7 +85,7 @@ jobs:
     container: fedora:latest
     steps:
       - name: Install what building needs
-        run: dnf install -y git rpm-build cargo rust cmake gcc-c++ extra-cmake-modules fcitx5-devel python3
+        run: dnf install -y git rpm-build cargo rust cmake gcc-c++ extra-cmake-modules fcitx5 fcitx5-devel python3
       - uses: actions/checkout@v5
       - name: Build the package
         run: |

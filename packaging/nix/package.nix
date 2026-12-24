@@ -3,7 +3,6 @@
   lib,
   stdenv,
   cmake,
-  extra-cmake-modules,
   cargo,
   rustc,
   python3,
@@ -18,7 +17,7 @@ stdenv.mkDerivation {
 
   # CMake runs cargo itself; the crates have no dependencies, so the build
   # needs no network and no vendored sources.
-  nativeBuildInputs = [ cmake extra-cmake-modules cargo rustc python3 ];
+  nativeBuildInputs = [ cmake cargo rustc python3 ];
   buildInputs = [ fcitx5 ];
 
   cmakeFlags = [
