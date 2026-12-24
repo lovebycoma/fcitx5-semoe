@@ -6,7 +6,9 @@
 
 #include <fcitx-utils/charutils.h>
 #include <fcitx-utils/event.h>
+#if __has_include(<fcitx-utils/eventloopinterface.h>)
 #include <fcitx-utils/eventloopinterface.h>
+#endif
 #include <fcitx-utils/log.h>
 #if __has_include(<fcitx-utils/standardpaths.h>)
 #include <fcitx-utils/standardpaths.h>

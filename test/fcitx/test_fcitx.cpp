@@ -47,6 +47,7 @@ void run(Instance *instance) {
     instance->inputMethodManager().setGroup(group);
 
     auto *frontend = instance->addonManager().addon("testfrontend");
+    FCITX_ASSERT(frontend) << "fcitx5's testfrontend addon is not installed";
     Session s{frontend, frontend->call<ITestFrontend::createInputContext>("testapp")};
     auto *ic = instance->inputContextManager().findByUUID(s.uuid);
     s.send("Control+space");
@@ -104,7 +105,12 @@ void run(Instance *instance) {
 } // namespace
 
 int main() {
+#if __has_include(<fcitx-utils/standardpaths.h>)
     setupTestingEnvironmentPath(TESTING_BINARY_DIR, {"bin"}, {TESTING_DATA_DIR});
+#else
+    // fcitx5 < 5.1.13 (Ubuntu 24.04, Debian 13, OpenBSD)
+    setupTestingEnvironment(TESTING_BINARY_DIR, {"bin"}, {TESTING_DATA_DIR});
+#endif
     char arg0[] = "test-fcitx";
     char arg1[] = "--disable=all";
     char arg2[] = "--enable=testim,testfrontend,semoe";
@@ -112,8 +118,11 @@ int main() {
     Log::setLogRule("default=5");
     Instance instance(FCITX_ARRAY_SIZE(argv), argv);
     instance.addonManager().registerDefaultLoader(nullptr);
-    instance.eventDispatcher().schedule([&instance]() { run(&instance); });
-    instance.eventDispatcher().schedule([&instance]() { instance.exit(); });
+    // Instance::eventDispatcher() is newer than fcitx5 5.1.7 (Ubuntu 24.04).
+    EventDispatcher dispatcher;
+    dispatcher.attach(&instance.eventLoop());
+    dispatcher.schedule([&instance]() { run(&instance); });
+    dispatcher.schedule([&instance]() { instance.exit(); });
     instance.exec();
     return 0;
 }

@@ -8,7 +8,12 @@ find_package(Fcitx5Utils REQUIRED)
 
 include("${FCITX_INSTALL_CMAKECONFIG_DIR}/Fcitx5Utils/Fcitx5CompilerSettings.cmake")
 
-add_fcitx5_addon(semoe semoeengine.cpp)
+if (COMMAND add_fcitx5_addon)
+    add_fcitx5_addon(semoe semoeengine.cpp)
+else()
+    # fcitx5 before 5.1.13 (Ubuntu 24.04, Debian 13, OpenBSD)
+    add_library(semoe MODULE semoeengine.cpp)
+endif()
 target_link_libraries(semoe PRIVATE Fcitx5::Core Fcitx5::Config semoe-core)
 target_compile_definitions(semoe PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-semoe")
 fcitx5_add_i18n_definition(TARGETS semoe)
