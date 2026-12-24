@@ -142,6 +142,69 @@ jobs:
           test -f result/share/fcitx5/semoe/semoe.layout
           test -f result/lib/fcitx5/libsemoe.so
 
+  # FreeBSD and OpenBSD have no package: users build with install.sh.
+  freebsd:
+    name: FreeBSD
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          copyback: false
+          # What the README asks for, and Python for the converter test.
+          prepare: pkg install -y git rust cmake fcitx5 python3
+          run: |
+            # The integration test needs fcitx5's test frontend module.
+            fcitx_test=ON
+            [ -d /usr/local/lib/cmake/Fcitx5ModuleTestFrontend ] || fcitx_test=OFF
+            echo "fcitx integration test: $fcitx_test"
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
+              -DENABLE_FCITX_TEST="$fcitx_test"
+            cmake --build build
+            ctest --test-dir build --output-on-failure
+            DESTDIR="$PWD/stage" cmake --install build
+            test -f stage/usr/local/share/fcitx5/semoe/semoe.layout
+            test -f stage/usr/local/lib/fcitx5/libsemoe.so
+            # The per-user install the README gives for this system.
+            PREFIX="$PWD/home" XDG_DATA_HOME="$PWD/home/share" sh install.sh
+            test -f home/lib/fcitx5-semoe/libsemoe.so
+            test -f home/share/fcitx5/semoe/semoe.layout
+            PREFIX="$PWD/home" XDG_DATA_HOME="$PWD/home/share" sh install.sh uninstall
+            test ! -e home/lib/fcitx5-semoe/libsemoe.so
+
+  openbsd:
+    name: OpenBSD
+    if: github.event_name != 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          copyback: false
+          # What the README asks for, and Python for the converter test.
+          prepare: pkg_add git rust cmake fcitx python3
+          run: |
+            # The integration test needs fcitx5's test frontend module.
+            fcitx_test=ON
+            [ -d /usr/local/lib/cmake/Fcitx5ModuleTestFrontend ] || fcitx_test=OFF
+            echo "fcitx integration test: $fcitx_test"
+            cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
+              -DENABLE_FCITX_TEST="$fcitx_test"
+            cmake --build build
+            ctest --test-dir build --output-on-failure
+            DESTDIR="$PWD/stage" cmake --install build
+            test -f stage/usr/local/share/fcitx5/semoe/semoe.layout
+            test -f stage/usr/local/lib/fcitx5/libsemoe.so
+            # The per-user install the README gives for this system.
+            PREFIX="$PWD/home" XDG_DATA_HOME="$PWD/home/share" sh install.sh
+            test -f home/lib/fcitx5-semoe/libsemoe.so
+            test -f home/share/fcitx5/semoe/semoe.layout
+            PREFIX="$PWD/home" XDG_DATA_HOME="$PWD/home/share" sh install.sh uninstall
+            test ! -e home/lib/fcitx5-semoe/libsemoe.so
+
   release:
     name: Attach packages to the release
     if: github.event_name == 'release'

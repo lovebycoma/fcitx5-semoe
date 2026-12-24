@@ -127,6 +127,7 @@ Packages are distributed only through this repository's GitHub releases
 | Ubuntu 24.04+ | `fcitx5-semoe-ubuntu2404-amd64.deb` | `packaging/debian/` |
 | Fedora | `fcitx5-semoe-fedora-x86_64.rpm` | `packaging/fedora/` |
 | NixOS | (none: users build the flake) | `flake.nix`, `packaging/nix/` |
+| FreeBSD, OpenBSD | (none: users run `install.sh`) | `install.sh` (per-user, no root) |
 
 All of them build from this checkout (`packaging/source-tree.sh` copies the
 working tree; the PKGBUILD builds the committed HEAD, or the working tree with
@@ -135,9 +136,15 @@ never commit that change. Keep the build free of distro-specific assumptions
 and buildable with fcitx5 5.1.7 (Ubuntu 24.04): guard newer APIs with
 `__has_include` or the macros fcitx defines.
 
+`install.sh` builds a checkout (or fetches main) and installs into the home
+directory (`SEMOE_ADDON_DIR`, `SEMOE_DATA_DIR`), with a manifest for
+`uninstall`. Keep it and everything the build runs POSIX `sh`, and keep the
+build working with BSD make and without extra-cmake-modules.
+
 CI (`.github/workflows/build.yml`) runs on main and on pull requests: tests
-with ASan/UBSan on Arch, and each package built and installed in a clean
-container. A published release builds nothing: it attaches the packages of the
+with ASan/UBSan on Arch, each package built and installed in a clean
+container, and the build, tests and `install.sh` on FreeBSD and OpenBSD in a
+VM. A published release builds nothing: it attaches the packages of the
 passing build of its commit on main, so publish it only after that build
 passed (otherwise its run fails; publish it again).
 

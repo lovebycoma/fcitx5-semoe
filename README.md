@@ -82,11 +82,23 @@ i18n.inputMethod = {
 };
 ```
 
-**그 밖의 시스템**(다른 배포판, FreeBSD, 다른 아키텍처)은 [직접 빌드하기](#직접-빌드하기)에 있습니다.
+**FreeBSD, OpenBSD:** 패키지가 따로 없어서, 아래 명령으로 빌드해 root 권한 없이 홈 디렉터리에 설치합니다. CI에서 두 시스템의 VM으로 빌드와 테스트, 설치를 확인하지만 실제 BSD 데스크톱에서는 아직 써 보지 못했습니다.
+
+```sh
+# FreeBSD
+pkg install git rust cmake fcitx5
+fetch -o - https://raw.githubusercontent.com/lovebycoma/fcitx5-semoe/main/install.sh | sh
+
+# OpenBSD
+pkg_add git rust cmake fcitx
+ftp -o - https://raw.githubusercontent.com/lovebycoma/fcitx5-semoe/main/install.sh | sh
+```
+
+**그 밖의 시스템**(다른 배포판, 다른 아키텍처)은 [직접 빌드하기](#직접-빌드하기)에 있습니다.
 
 **켜기:** fcitx5를 재시작한 뒤(`fcitx5 -rd`, 또는 로그아웃 후 다시 로그인) fcitx5 설정(`fcitx5-configtool`)의 입력기 목록에 **한글 - 세모이** 를 추가합니다.
 
-**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. NixOS에서는 `nix flake update fcitx5-semoe` 후 다시 빌드합니다. 설정은 그대로 남습니다.
+**업데이트:** 설치와 방법이 같습니다. 쓰는 시스템의 줄을 다시 실행하고 fcitx5를 재시작합니다. FreeBSD와 OpenBSD의 줄은 최신 소스를 받아 다시 빌드합니다. NixOS에서는 `nix flake update fcitx5-semoe` 후 다시 빌드합니다. 설정은 그대로 남습니다.
 
 ## 사용법
 
@@ -124,11 +136,11 @@ fcitx5 설정에서 **한글 - 세모이** 옆의 설정 버튼을 누릅니다.
 
 ## 제거
 
-`sudo pacman -R fcitx5-semoe`, `sudo apt remove fcitx5-semoe`, `sudo dnf remove fcitx5-semoe` 중 쓰는 시스템의 명령을 실행합니다. NixOS에서는 `fcitx5.addons`와 flake inputs에서 지우고 다시 빌드합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
+`sudo pacman -R fcitx5-semoe`, `sudo apt remove fcitx5-semoe`, `sudo dnf remove fcitx5-semoe` 중 쓰는 시스템의 명령을 실행합니다. NixOS에서는 `fcitx5.addons`와 flake inputs에서 지우고 다시 빌드합니다. `install.sh`로 설치했다면(FreeBSD, OpenBSD) 설치할 때 쓴 줄 끝의 `| sh`를 `| sh -s -- uninstall`로 바꿔 실행합니다. 설정 파일(`~/.config/fcitx5/conf/semoe.conf`)은 직접 지웁니다.
 
 ## 직접 빌드하기
 
-CMake 3.21 이상, C++20 컴파일러, Rust 1.75 이상(cargo), fcitx5 5.1 이상의 개발 파일, extra-cmake-modules가 필요합니다. 엔진은 Rust로 짜여 있고 외부 크레이트를 쓰지 않아 인터넷 없이 빌드됩니다. Python 3이 있으면 자판 데이터 변환기 테스트도 같이 돕니다.
+CMake 3.21 이상, C++20 컴파일러, Rust 1.75 이상(cargo), fcitx5 5.1 이상의 개발 파일이 필요합니다. 엔진은 Rust로 짜여 있고 외부 크레이트를 쓰지 않아 인터넷 없이 빌드됩니다. Python 3이 있으면 자판 데이터 변환기 테스트도 같이 돕니다.
 
 ```sh
 git clone https://github.com/lovebycoma/fcitx5-semoe.git

@@ -13,7 +13,7 @@
    - **Sequential** ("이어치기 & 중종성 모아치기"): three-set typing where the
      medial and final may be entered in any order after the initial.
 3. Support the abbreviation dictionary (약어, 1363 entries) and Old Hangul mode.
-4. Ship on Arch first, then Debian, Ubuntu, Fedora, FreeBSD.
+4. Ship on Arch first, then Debian, Ubuntu, Fedora, FreeBSD, OpenBSD.
 
 ## Why a standalone addon and not libhangul
 

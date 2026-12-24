@@ -75,7 +75,10 @@ Distribution is through this repository's GitHub releases only (no AUR).
 - [ ] First CI run on GitHub: verify the Debian, Ubuntu and Fedora builds
       (only Arch was built locally)
 - [ ] First release (v0.1.0) once the repository is public
-- [ ] FreeBSD: build in a VM in CI and document a from-source install
+- [x] FreeBSD and OpenBSD: per-user `install.sh`, built and tested in a VM
+      in CI
+- [ ] First CI run of the FreeBSD and OpenBSD jobs; try the addon on a real
+      BSD desktop (key release events in particular)
 - [x] Nix flake (`flake.nix`, `packaging/nix/package.nix`, built in CI)
 - [ ] Try the Nix package on a NixOS machine
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest

@@ -47,13 +47,39 @@ add_custom_command(
     VERBATIM)
 add_custom_target(semoe-core-cargo DEPENDS "${SEMOE_CORE_LIBRARY}")
 
+# The system libraries the Rust standard library needs differ between systems
+# (FreeBSD and OpenBSD want more than Linux), so ask rustc for them.
 find_package(Threads REQUIRED)
+set(SEMOE_RUST_NATIVE_LIBS "Threads::Threads;${CMAKE_DL_LIBS};m")
+if (CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+    list(APPEND SEMOE_RUST_NATIVE_LIBS execinfo rt util)
+elseif (CMAKE_SYSTEM_NAME STREQUAL "OpenBSD")
+    list(APPEND SEMOE_RUST_NATIVE_LIBS c++abi util)
+endif()
+find_program(RUSTC_EXECUTABLE rustc)
+if (RUSTC_EXECUTABLE)
+    set(_probe "${PROJECT_BINARY_DIR}/CMakeFiles/semoe-rust-probe")
+    file(WRITE "${_probe}/empty.rs" "")
+    execute_process(
+        COMMAND "${RUSTC_EXECUTABLE}" --crate-type staticlib --print native-static-libs
+                -o "${_probe}/libempty.a" "${_probe}/empty.rs"
+        OUTPUT_VARIABLE _probe_output
+        ERROR_VARIABLE _probe_output
+        RESULT_VARIABLE _probe_result)
+    if (_probe_result EQUAL 0 AND _probe_output MATCHES "native-static-libs: ([^\n]*)")
+        separate_arguments(SEMOE_RUST_NATIVE_LIBS UNIX_COMMAND "${CMAKE_MATCH_1}")
+    else()
+        message(WARNING "Could not ask rustc for its native libraries; using defaults")
+    endif()
+endif()
+message(STATUS "Rust native libraries: ${SEMOE_RUST_NATIVE_LIBS}")
+
 add_library(semoe-core STATIC IMPORTED GLOBAL)
 add_dependencies(semoe-core semoe-core-cargo)
 set_target_properties(semoe-core PROPERTIES
     IMPORTED_LOCATION "${SEMOE_CORE_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/crates/semoe-fcitx/include"
-    INTERFACE_LINK_LIBRARIES "Threads::Threads;${CMAKE_DL_LIBS};m")
+    INTERFACE_LINK_LIBRARIES "${SEMOE_RUST_NATIVE_LIBS}")
 # Keep the Rust standard library's symbols out of the addon's exports.
 target_link_options(semoe-core INTERFACE "LINKER:--exclude-libs,ALL")
 
