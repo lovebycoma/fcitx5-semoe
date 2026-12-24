@@ -92,7 +92,8 @@ jobs:
           git config --global --add safe.directory "$PWD"
           sh packaging/fedora/build.sh
           mkdir out
-          cp build/rpm/RPMS/x86_64/fcitx5-semoe-*.rpm out/fcitx5-semoe-fedora-x86_64.rpm
+          # Not the debuginfo and debugsource packages built beside it.
+          cp build/rpm/RPMS/x86_64/fcitx5-semoe-[0-9]*.rpm out/fcitx5-semoe-fedora-x86_64.rpm
       - name: Install it
         run: |
           dnf install -y out/fcitx5-semoe-fedora-x86_64.rpm
