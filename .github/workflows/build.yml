@@ -1,7 +1,8 @@
 # Builds and tests the main branch, which holds the releases. A published
 # release builds nothing: it takes the packages of the passing build of its
 # commit, so release from main once its build has passed. Pull requests are
-# built too (the upstream sync opens them).
+# built too. The sync-upstream workflow calls this one to build the commit it
+# is about to release, and publishes that release itself.
 name: Build
 
 on:
@@ -11,12 +12,18 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,6 +36,8 @@ jobs:
       - name: Install what building needs
         run: pacman -Syu --noconfirm --needed git rust cmake extra-cmake-modules fcitx5 python
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Debug \
@@ -62,6 +71,8 @@ jobs:
             ca-certificates git build-essential debhelper cargo rustc cmake extra-cmake-modules \
             libfcitx5core-dev fcitx5-modules-dev fcitx5-modules python3
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build the package
         run: |
           git config --global --add safe.directory "$PWD"
@@ -87,6 +98,8 @@ jobs:
       - name: Install what building needs
         run: dnf install -y git rpm-build cargo rust cmake gcc-c++ extra-cmake-modules fcitx5 fcitx5-devel python3
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - name: Build the package
         run: |
           git config --global --add safe.directory "$PWD"
@@ -113,6 +126,7 @@ jobs:
         run: pacman -Syu --noconfirm --needed git rust cmake extra-cmake-modules fcitx5 python
       - uses: actions/checkout@v5
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - name: Build the package
         run: |
@@ -136,6 +150,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - uses: cachix/install-nix-action@v31
       - name: Build the flake package
         run: |
@@ -150,6 +166,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - uses: vmactions/freebsd-vm@v1
         with:
           usesh: true
@@ -181,6 +199,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - uses: vmactions/openbsd-vm@v1
         with:
           usesh: true

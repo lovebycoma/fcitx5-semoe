@@ -83,7 +83,7 @@ python3 -I tools/nalgaeset2semoe.py third_party/semo-e/semoe-chord.xml -o data/s
 The generated file is committed; CI/tests check that it is up to date.
 The pinned upstream commit lives in `third_party/semo-e/UPSTREAM`. To move to
 the latest upstream, run `tools/sync-upstream.sh` (the `sync-upstream` GitHub
-workflow does this daily and opens a pull request).
+workflow does this daily and releases the result, see "Automatic releases").
 
 ## Engineering rules
 
@@ -144,8 +144,8 @@ build working with BSD make and without extra-cmake-modules.
 CI (`.github/workflows/build.yml`) runs on main and on pull requests: tests
 with ASan/UBSan on Arch, each package built and installed in a clean
 container, and the build, tests and `install.sh` on FreeBSD and OpenBSD in a
-VM. A published release builds nothing: it attaches the packages of the
-passing build of its commit on main, so publish it only after that build
+VM. A release published by hand builds nothing: it attaches the packages of
+the passing build of its commit on main, so publish it only after that build
 passed (otherwise its run fails; publish it again).
 
 ### Versions
@@ -154,9 +154,10 @@ The version lives in `CMakeLists.txt` (`project(... VERSION)`),
 `packaging/arch/PKGBUILD` (`pkgver` and the prefix in `pkgver()`),
 `packaging/debian/changelog`, `packaging/fedora/fcitx5-semoe.spec`
 (`Version` and `%changelog`), `packaging/nix/package.nix` (`version`), and
-`Cargo.toml` (`workspace.package.version`). Bump them together in one commit,
-`build: bump version to X.Y.Z`, with a short English changelog entry in the
-Debian and Fedora files. When a change adds features or fixes worth a
+`Cargo.toml` (`workspace.package.version`, repeated in `Cargo.lock`). Bump
+them together in one commit, `build: bump version to X.Y.Z`, with a short
+English changelog entry in the Debian and Fedora files:
+`tools/bump-version.sh X.Y.Z "Entry."` does all of it. When a change adds features or fixes worth a
 release, suggest bumping it.
 
 ### Release notes
@@ -172,3 +173,22 @@ thanks to whoever reported or analysed it. Example:
 
 An upstream Semoe data sync gets its own paragraph naming the upstream
 commit and what changed in the layout.
+
+### Automatic releases
+
+The `sync-upstream` workflow releases an upstream layout change by itself,
+with nobody reviewing it: it commits the regenerated data and a patch version
+bump as `github-actions[bot]`, calls the Build workflow on that commit, and
+only when everything passed fast-forwards main and publishes the release with
+the packages. `tools/release-notes.py` writes the notes in the form above
+from the difference between the old and new `data/semoe.layout`; they end
+with a paragraph saying that the release is automatic, and mention (with a
+compare link, not a description) any other commits on main since the last
+release, which ship with it. So keep main releasable, and release by hand
+before an unfinished change would otherwise go out this way. When upstream
+changed but the layout did not, main only gets the new pinned commit. When a
+step fails, nothing is released and the workflow opens a pull request from
+`sync/semoe-upstream` instead.
+
+Keep the notes generator in step with the data format
+(`docs/DATA_FORMAT.md`) and with the release note rules here.

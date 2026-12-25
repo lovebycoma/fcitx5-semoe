@@ -83,8 +83,11 @@ Distribution is through this repository's GitHub releases only (no AUR).
 - [x] Upstream sync workflow: scheduled GitHub Action that pulls the latest
       Semo-e_keyboard, regenerates `data/semoe.layout`, builds, runs tests,
       and opens a pull request when the data changed
-- [ ] Set the `SYNC_TOKEN` secret once the repository is on GitHub, so the
-      regular CI also runs on sync PRs
+- [x] Automatic release of an upstream sync: the workflow bumps the patch
+      version, runs the whole build, pushes to main and publishes the release
+      with generated Korean notes (a pull request only when that fails)
+- [ ] Watch the first automatic release (the workflow cannot be run end to
+      end without publishing one)
 
 ## 5. Later / nice to have
 

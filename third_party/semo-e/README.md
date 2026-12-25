@@ -17,4 +17,4 @@ differ in key-up handling, automata, and timer settings (see docs/DESIGN.md).
 The converter reads `semoe-chord.xml`.
 
 To update, run `tools/sync-upstream.sh` (the `sync-upstream` GitHub workflow
-does this daily and opens a pull request when the data changes).
+does this daily and releases a new version when the layout changed).

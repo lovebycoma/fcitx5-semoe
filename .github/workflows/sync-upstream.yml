@@ -1,11 +1,20 @@
-# Pull the latest Semoe layout from Sinseiki/Semo-e_keyboard, regenerate the
-# layout data, test it, and open (or update) a pull request when it changed.
+# Pull the latest Semoe layout from Sinseiki/Semo-e_keyboard every day and,
+# when the layout changed, release it without anyone's review:
 #
-# Repository settings needed: Settings > Actions > General > Workflow
-# permissions > "Allow GitHub Actions to create and approve pull requests".
-# Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so the
-# full build and tests run here; set the SYNC_TOKEN secret (a fine-grained PAT with
-# contents + pull-requests write) if the regular CI should run on the PR too.
+#   sync     regenerate the data, bump the patch version, write the release
+#            notes, and push both commits to the branch sync/semoe-upstream
+#   build    the whole Build workflow (tests and every package) on that commit
+#   publish  fast-forward main to it and publish the release with the packages
+#   report   if any of that failed, open a pull request from the branch
+#
+# When upstream changed but the layout did not (documentation, say), main gets
+# the new pinned commit and nothing is released.
+#
+# Nothing reaches main or the releases unless the build passed. The commits and
+# the release are made with GITHUB_TOKEN, which does not start other workflows:
+# that is why the build is called from here. Repository setting needed by
+# `report`: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
 name: sync-upstream
 
 on:
@@ -18,55 +27,154 @@ on:
         required: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: sync-upstream
   cancel-in-progress: false
 
+env:
+  BRANCH: sync/semoe-upstream
+
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    name: Sync the layout
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      # unchanged, pin (new upstream commit, same layout) or release
+      status: ${{ steps.sync.outputs.status }}
+      sha: ${{ steps.sync.outputs.sha }}
+      version: ${{ steps.sync.outputs.version }}
+      upstream: ${{ steps.sync.outputs.upstream }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Sync and regenerate
-        id: sync
-        run: |
-          sh tools/sync-upstream.sh "${{ github.event.inputs.ref }}" | tee sync.log
-          echo "status=$(tail -n 1 sync.log)" >> "$GITHUB_OUTPUT"
-          echo "commit=$(cut -d' ' -f2 third_party/semo-e/UPSTREAM | cut -c1-7)" >> "$GITHUB_OUTPUT"
-          {
-            echo 'log<<EOF'
-            sed '$d' sync.log
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-          rm sync.log
-
-      - name: Build and test with the new data
-        if: steps.sync.outputs.status == 'changed'
-        run: |
-          docker run --rm -v "$PWD:/src" -w /src archlinux:latest sh -c '
-            pacman -Syu --noconfirm --needed base-devel rust cmake extra-cmake-modules fcitx5 python &&
-            cmake -B /tmp/build -S /src && cmake --build /tmp/build -j"$(nproc)" &&
-            ctest --test-dir /tmp/build --output-on-failure'
-
-      - name: Open pull request
-        if: steps.sync.outputs.status == 'changed'
-        uses: peter-evans/create-pull-request@v7
+      - uses: actions/checkout@v5
         with:
-          token: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}
-          branch: sync/semoe-upstream
-          delete-branch: true
-          commit-message: "chore(data): sync Semoe upstream ${{ steps.sync.outputs.commit }}"
-          title: "chore(data): sync Semoe upstream ${{ steps.sync.outputs.commit }}"
-          body: |
-            Automated sync with https://github.com/Sinseiki/Semo-e_keyboard.
+          fetch-depth: 0 # the tags, to find the last release
 
-            ```
-            ${{ steps.sync.outputs.log }}
-            ```
+      - name: Sync, regenerate and commit
+        id: sync
+        env:
+          UPSTREAM_REF: ${{ github.event.inputs.ref }}
+        run: |
+          tmp="$RUNNER_TEMP"
+          cp data/semoe.layout "$tmp/old.layout"
+          sh tools/sync-upstream.sh "$UPSTREAM_REF" > "$tmp/sync.log"
+          cat "$tmp/sync.log"
+          if [ "$(tail -n 1 "$tmp/sync.log")" != changed ]; then
+            echo "status=unchanged" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          upstream=$(cut -d' ' -f2 third_party/semo-e/UPSTREAM | cut -c1-7)
 
-            Review the diff of `data/semoe.layout` before merging.
-          labels: upstream-sync
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add third_party/semo-e data/semoe.layout
+          git commit -m "chore(data): sync Semoe upstream $upstream"
+
+          status=pin
+          if [ "$(python3 -I tools/release-notes.py "$tmp/old.layout" data/semoe.layout --changed)" = yes ]; then
+            status=release
+            previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD~1 2>/dev/null || true)
+            others=0
+            [ -z "$previous" ] || others=$(git rev-list --count "$previous..HEAD~1")
+            version=$(sh tools/bump-version.sh patch "Sync the Semoe layout with upstream $upstream.")
+            if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+              echo "::error::The tag v$version already exists; bump the version on main past the last release."
+              exit 1
+            fi
+            git commit -am "build: bump version to $version"
+            mkdir "$tmp/notes"
+            python3 -I tools/release-notes.py "$tmp/old.layout" data/semoe.layout \
+              --version "$version" --previous-tag "$previous" --repo "$GITHUB_REPOSITORY" \
+              --log "$tmp/sync.log" --other-commits "$others" > "$tmp/notes/release-notes.md"
+            cat "$tmp/notes/release-notes.md"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "status=$status"
+            echo "sha=$(git rev-parse HEAD)"
+            echo "upstream=$upstream"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        if: steps.sync.outputs.status == 'release'
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes/release-notes.md
+
+  build:
+    name: Build
+    needs: sync
+    if: needs.sync.outputs.status != 'unchanged'
+    # What the called workflow's jobs ask for (its release job is skipped).
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}
+
+  publish:
+    name: Publish
+    needs: [sync, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.sync.outputs.sha }}
+      VERSION: ${{ needs.sync.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.sync.outputs.sha }}
+          fetch-depth: 0
+      - name: Fast-forward main
+        # Fails if main moved while the build ran; tomorrow's run starts over.
+        run: git push origin "$SHA:refs/heads/main"
+      - uses: actions/download-artifact@v7
+        if: needs.sync.outputs.status == 'release'
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the release
+        if: needs.sync.outputs.status == 'release'
+        run: |
+          find packages -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.pkg.tar.zst' \) > files
+          cat files
+          # Arch, Debian, Ubuntu and Fedora: the README links to all of them.
+          [ "$(wc -l < files)" -eq 4 ]
+          xargs -d '\n' gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "$VERSION" --notes-file packages/release-notes.md --latest < files
+      - name: Delete the branch
+        run: git push origin --delete "$BRANCH"
+
+  report:
+    name: Ask for a review
+    needs: [sync, build, publish]
+    if: failure() && needs.sync.outputs.sha != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: ${{ needs.sync.outputs.upstream }}
+    steps:
+      - name: Open a pull request
+        run: |
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "A pull request for $BRANCH is already open."
+            exit 0
+          fi
+          # Fails when main already has the commits (the release itself failed).
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore(data): sync Semoe upstream $UPSTREAM" \
+            --body "The automatic release of this upstream sync failed: $url
+
+          Review the diff of \`data/semoe.layout\`, fix what failed, and release by hand. The daily run tries again and force-pushes this branch." \
+            || echo "::warning::No pull request opened; see $url"
